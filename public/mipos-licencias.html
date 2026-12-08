@@ -260,6 +260,7 @@ function pintar() {
   $('#app').innerHTML = `<div class="envoltura">
     <header><div class="marca">${LOGO}<div><h1>Licencias MiPOS</h1><small>Claves de producto, pruebas y equipos</small></div></div>
       <a class="btn" href="comida-licencias.html">Licencias Comida</a>
+      <a class="btn" href="boti-licencias.html">Licencias MiPosBoti</a>
       <button class="btn primario" id="b-nueva">+ Nueva clave</button><button class="btn" id="b-salir">Salir</button></header>
     ${d.config.firma !== 'ok' ? `<div class="aviso peligro">El servidor no puede firmar licencias: ${esc(d.config.firma)}</div>` : ''}
     ${d.config.mercado_pago === 'falta' && d.planes.length ? '<div class="aviso">Para vender en línea falta el secreto <b>MP_ACCESS_TOKEN</b> (tu Access Token de Mercado Pago) en Cloudflare.</div>' : ''}
@@ -272,13 +273,13 @@ function pintar() {
       <div class="stat"><span>Pruebas en curso</span><strong>${enPrueba}</strong></div>
       <div class="stat"><span>Ventas web este mes</span><strong>$${ventasMes.toLocaleString('es-CL')}</strong></div>
     </div>
-    <div class="tabs">${[['claves', 'Clientes'], ['soporte', `Soporte${d.soporte && d.soporte.sin_leer ? ` <span class="burbuja">${d.soporte.sin_leer}</span>` : ''}`], ['ventas', 'Ventas'], ['planes', 'Planes y precios'], ['pruebas', 'Pruebas gratis'], ['codigo', 'Código sin internet'], ['historial', 'Historial']]
+    <div class="tabs">${[['claves', 'Clientes'], ['nuevos', `Nuevos${(d.instalaciones || []).length ? ` <span class="burbuja">${d.instalaciones.length}</span>` : ''}`], ['soporte', `Soporte${d.soporte && d.soporte.sin_leer ? ` <span class="burbuja">${d.soporte.sin_leer}</span>` : ''}`], ['ventas', 'Ventas'], ['planes', 'Planes y precios'], ['pruebas', 'Pruebas gratis'], ['codigo', 'Código sin internet'], ['historial', 'Historial']]
       .map(([k, t]) => `<button data-tab="${k}" class="${E.tab === k ? 'activo' : ''}">${t}</button>`).join('')}</div>
     <div id="contenido"></div></div>`;
   $('#b-nueva').addEventListener('click', () => formClave());
   $('#b-salir').addEventListener('click', salir);
   $$('[data-tab]').forEach(b => b.addEventListener('click', () => { E.tab = b.dataset.tab; pintar(); }));
-  ({ claves: vistaClaves, soporte: vistaSoporte, ventas: vistaVentas, planes: vistaPlanes, pruebas: vistaPruebas, codigo: vistaCodigo, historial: vistaHistorial })[E.tab]();
+  ({ claves: vistaClaves, nuevos: vistaNuevos, soporte: vistaSoporte, ventas: vistaVentas, planes: vistaPlanes, pruebas: vistaPruebas, codigo: vistaCodigo, historial: vistaHistorial })[E.tab]();
 }
 
 function badgeVence(k) {
@@ -463,6 +464,41 @@ function vistaClaves() {
   $('#q').addEventListener('input', e => { E.q = e.target.value; pintarLista(); });
   $('#b-claves-archivo').addEventListener('click', () => { verArchivadosClientes = !verArchivadosClientes; vistaClaves(); });
   pintarLista();
+}
+
+function vistaNuevos() {
+  const lista = E.datos.instalaciones || [];
+  $('#contenido').innerHTML = lista.length ? `<div class="lista">${lista.map(p => `<article class="tarjeta">
+      <div class="t-cab"><h3>${esc(p.cliente || 'Cliente nuevo')}</h3><span class="badge amarillo">Por habilitar</span></div>
+      <div class="meta"><span>PC: <b>${esc(p.nombre_pc || '—')}</b></span><span>Avisó: <b>${fechaHora(p.creado)}</b></span></div>
+      <div class="det">El equipo ya envió su código. Tocas Habilitar y queda activo a nombre de este cliente. Las licencias que ya existen no se modifican.</div>
+      <div class="acciones"><button class="btn primario" data-habilitar="${esc(p.equipo)}">Habilitar</button></div>
+    </article>`).join('')}</div>`
+    : `<div class="det">Cuando instales en un cliente nuevo, el equipo aparece aquí con el nombre que escribiste. Los clientes que ya tienen licencia no salen en esta lista.</div>`;
+  $$('[data-habilitar]').forEach(b => b.addEventListener('click', () => formHabilitar(lista.find(x => x.equipo === b.dataset.habilitar))));
+}
+
+function formHabilitar(p) {
+  if (!p) return;
+  const m = modal(`<form id="f-hab"><h2>Habilitar ${esc(p.cliente || 'cliente nuevo')}</h2>
+    <div class="det">Se crea la licencia de este cliente nuevo y se activa en el PC que acabas de instalar.</div>
+    <div class="grid2" style="margin-top:12px">
+      <label class="full">Cliente / negocio<input name="cliente" value="${esc(p.cliente || '')}" required autofocus></label>
+      <label>WhatsApp o contacto<input name="contacto" placeholder="+56912345678"></label>
+      <label>Cajas simultáneas<input name="cajas" type="number" min="1" max="50" value="1"></label>
+      <label>Vence<input name="vence" type="date"></label>
+    </div>
+    <div class="acciones" style="justify-content:flex-end"><button type="button" class="btn" data-cerrar>Cancelar</button><button class="btn primario">Habilitar</button></div></form>`);
+  const f = $('#f-hab', m.el);
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    try {
+      const r = await api('habilitar', { method: 'POST', body: { equipo: p.equipo, cliente: f.cliente.value, contacto: f.contacto.value, cajas: +f.cajas.value, vence: f.vence.value || null, max_equipos: 1 } });
+      m.cerrar();
+      toast('Licencia habilitada para ' + (r.cliente || f.cliente.value));
+      await cargar();
+    } catch (err) { toast(err.message, 'error'); }
+  });
 }
 
 function formClave(k) {

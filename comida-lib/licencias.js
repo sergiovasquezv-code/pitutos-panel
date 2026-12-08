@@ -34,6 +34,13 @@ export function ahora() {
   return new Date().toISOString();
 }
 
+export function problemaClave(clave) {
+  if (!clave) return 'Esa clave de producto no existe. Revísala (son 12 letras y números) o pide ayuda a tu proveedor.';
+  if (clave.estado !== 'activa') return 'Esta clave está suspendida. Comunícate con tu proveedor de MiPosFood.';
+  if (clave.vence && clave.vence < hoy()) return `Esta clave venció el ${fechaCL(clave.vence)}. Comunícate con tu proveedor para renovarla.`;
+  return null;
+}
+
 export function fechaCL(iso) {
   if (!iso) return '';
   const [a, m, d] = String(iso).slice(0, 10).split('-');
@@ -61,6 +68,15 @@ export function normalizarEquipo(valor) {
   const id = texto(valor, 19).toUpperCase();
   return /^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(id) ? id : '';
 }
+// Un equipo que ya tuvo licencia no entra por el alta nueva: sigue con su clave.
+export function decisionAvisoNuevo(tieneActivacion) {
+  return tieneActivacion ? 'ya_activa' : 'anotar';
+}
+export function decisionHabilitarNuevo(tieneActivacion, pendiente) {
+  if (tieneActivacion) return 'ya_tiene_licencia';
+  if (!pendiente || pendiente.estado !== 'pendiente') return 'sin_aviso';
+  return 'ok';
+}
 
 export function normalizarClave(valor) {
   const limpio = String(valor || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -83,7 +99,7 @@ export function entero(valor, defecto, min, max) {
 }
 
 export function diasPrueba(env) {
-  const n = parseInt(env.COMIDA_DIAS_PRUEBA ?? '15', 10);
+  const n = parseInt(env.COMIDA_DIAS_PRUEBA ?? '30', 10);
   return Number.isFinite(n) && n > 0 ? Math.min(n, 90) : 0;
 }
 
@@ -191,7 +207,33 @@ export async function asegurarTablas(db) {
       equipo TEXT NOT NULL DEFAULT '',
       detalle TEXT NOT NULL DEFAULT ''
     )`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS comida_pruebas_bloqueadas (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      fecha TEXT NOT NULL,
+      equipo TEXT NOT NULL DEFAULT '',
+      nombre_pc TEXT NOT NULL DEFAULT '',
+      ip TEXT NOT NULL DEFAULT ''
+    )`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS comida_instalaciones_nuevas (
+      equipo TEXT PRIMARY KEY,
+      nombre_pc TEXT NOT NULL DEFAULT '',
+      version TEXT NOT NULL DEFAULT '',
+      cliente TEXT NOT NULL DEFAULT '',
+      estado TEXT NOT NULL DEFAULT 'pendiente',
+      creado TEXT NOT NULL,
+      actualizado TEXT NOT NULL
+    )`),
   ]);
+  const columnas = [
+    "ALTER TABLE comida_claves ADD COLUMN archivada INTEGER NOT NULL DEFAULT 0",
+    "ALTER TABLE comida_claves ADD COLUMN cajas INTEGER NOT NULL DEFAULT 1",
+    "ALTER TABLE comida_activaciones ADD COLUMN estado TEXT NOT NULL DEFAULT 'activa'",
+    "ALTER TABLE comida_pruebas ADD COLUMN estado TEXT NOT NULL DEFAULT 'activa'",
+    "ALTER TABLE comida_pruebas ADD COLUMN archivada_manual INTEGER NOT NULL DEFAULT 0",
+  ];
+  for (const sql of columnas) {
+    try { await db.prepare(sql).run(); } catch (e) { /* la columna ya existe */ }
+  }
 }
 
 export async function anotar(db, tipo, { clave = '', equipo = '', detalle = '' } = {}) {
@@ -293,6 +335,7 @@ export async function asegurarTablasVenta(db) {
     )`),
   ]);
   try { await db.prepare("ALTER TABLE comida_claves ADD COLUMN email TEXT NOT NULL DEFAULT ''").run(); } catch (e) { /* ya existe */ }
+  try { await db.prepare('ALTER TABLE comida_compras ADD COLUMN archivada INTEGER NOT NULL DEFAULT 0').run(); } catch (e) { /* ya existe */ }
   const cuenta = await db.prepare('SELECT COUNT(*) AS n FROM comida_planes').first();
   if (!cuenta.n) {
     const planes = [
@@ -455,6 +498,13 @@ export async function asegurarTablasSoporte(db) {
       creado TEXT NOT NULL
     )`),
   ]);
+  for (const sql of [
+    "ALTER TABLE comida_tickets ADD COLUMN telefono TEXT NOT NULL DEFAULT ''",
+    'ALTER TABLE comida_tickets ADD COLUMN archivada INTEGER NOT NULL DEFAULT 0',
+    "ALTER TABLE comida_tickets ADD COLUMN diagnostico TEXT NOT NULL DEFAULT ''",
+  ]) {
+    try { await db.prepare(sql).run(); } catch (e) { /* la columna ya existe */ }
+  }
   tablasSoporte = true;
 }
 

@@ -1,320 +1,943 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
 <title>Licencias Comida</title>
 <style>
-  :root { color-scheme: light; --tinta:#2a2118; --papel:#f6f1e8; --panel:#fffdf8; --linea:#e4d8c8; --tierra:#8c4a2f; --ok:#2f6b4f; --mal:#8d2f2f; }
-  * { box-sizing: border-box; }
-  body { margin: 0; font: 16px/1.45 "Segoe UI", sans-serif; color: var(--tinta); background: var(--papel); }
-  header, main { width: min(1080px, calc(100% - 32px)); margin: 0 auto; }
-  header { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 22px 0 8px; }
-  h1 { font-size: 1.6rem; margin: 0; }
-  h2 { font-size: 1.15rem; margin: 0 0 10px; }
-  a { color: var(--tierra); }
-  button, input, textarea, select { font: inherit; color: inherit; }
-  button, .btn { border: 1px solid var(--linea); background: #fff; border-radius: 999px; padding: 8px 14px; cursor: pointer; text-decoration: none; }
-  button.lleno, .lleno { background: var(--tierra); color: #fff; border-color: var(--tierra); }
-  button.mal { color: var(--mal); }
-  .fila { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  .tarjeta { background: var(--panel); border: 1px solid var(--linea); border-radius: 16px; padding: 16px; margin: 12px 0; }
-  label { display: grid; gap: 4px; margin: 8px 0; }
-  input, textarea, select { border: 1px solid var(--linea); border-radius: 10px; padding: 8px 10px; background: #fff; }
-  table { width: 100%; border-collapse: collapse; }
-  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--linea); vertical-align: top; }
-  .suave { color: #6d6256; }
-  .pill { display: inline-block; border-radius: 999px; padding: 2px 8px; background: #efe4d4; }
-  .pill.mal { background: #f3d6d2; color: var(--mal); }
-  .aviso { background: #fff4e8; border-radius: 12px; padding: 10px 12px; }
-  .codigo { font-family: Consolas, monospace; word-break: break-all; }
-  dialog { border: 0; border-radius: 16px; padding: 18px; width: min(520px, calc(100% - 24px)); }
-  dialog::backdrop { background: rgba(42, 33, 24, .35); }
-  .oculto { display: none; }
+:root {
+  --bg: #f3f4f8; --panel: #fff; --panel-2: #f6f7fb; --texto: #161a2e; --suave: #5f6580; --borde: #e3e5ee;
+  --acento: #2f5bff; --acento-claro: #e8edff; --etiqueta: #ffd23f; --ok: #0a8f62; --ok-claro: #dff5ec;
+  --aviso: #b26b00; --aviso-claro: #fff1d6; --peligro: #d42a3c; --peligro-claro: #fde5e8;
+  --sombra: 0 1px 2px rgba(20, 24, 50, .06), 0 8px 24px rgba(20, 24, 50, .06); --radio: 16px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1220; --panel: #171b2e; --panel-2: #1e2338; --texto: #eef0fa; --suave: #9aa1bf; --borde: #2a3050;
+    --acento: #6b8bff; --acento-claro: #222a52; --ok: #3ccf98; --ok-claro: #12352a; --aviso: #ffbe55; --aviso-claro: #3a2c12;
+    --peligro: #ff6b7a; --peligro-claro: #3d1820; --sombra: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25); color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--texto); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+button, input, select, textarea { font: inherit; color: inherit; }
+.oculto { display: none !important; }
+.envoltura { max-width: 1120px; margin: 0 auto; padding: 20px 16px 60px; }
+header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.marca { display: flex; align-items: center; gap: 10px; margin-right: auto; }
+.marca svg { width: 38px; height: 38px; }
+.marca h1 { margin: 0; font-size: 1.35rem; letter-spacing: -.01em; }
+.marca small { display: block; color: var(--suave); font-weight: 500; font-size: .82rem; }
+.btn { border: 1px solid var(--borde); background: var(--panel); border-radius: 11px; padding: 8px 14px; cursor: pointer; font-weight: 650; white-space: nowrap; transition: transform .1s, box-shadow .15s, background .15s; }
+.btn:hover { box-shadow: var(--sombra); }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: .55; cursor: default; }
+.btn.primario { background: var(--acento); border-color: var(--acento); color: #fff; }
+.btn.peligro { color: var(--peligro); }
+.btn.chico { padding: 4px 10px; font-size: .84rem; border-radius: 9px; }
+.btn.verde { background: #1faa59; border-color: #1faa59; color: #fff; }
+a.btn { text-decoration: none; display: inline-flex; align-items: center; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+.stat { background: var(--panel); border: 1px solid var(--borde); border-radius: var(--radio); padding: 12px 14px; box-shadow: var(--sombra); }
+.stat span { display: block; color: var(--suave); font-size: .8rem; font-weight: 700; }
+.stat strong { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+.tabs { display: flex; gap: 4px; background: var(--panel); border: 1px solid var(--borde); padding: 4px; border-radius: 13px; width: fit-content; max-width: 100%; overflow-x: auto; margin-bottom: 14px; }
+.tabs button { border: 0; display: inline-flex; align-items: center; background: none; padding: 7px 14px; border-radius: 10px; cursor: pointer; font-weight: 650; color: var(--suave); white-space: nowrap; }
+.tabs button.activo { background: var(--acento); color: #fff; }
+.burbuja { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: #ef5128; color: #fff; font-size: .75rem; font-weight: 800; margin-left: 4px; }
+.chat { display: grid; gap: 10px; max-height: 46vh; overflow: auto; padding: 4px; }
+.msg { max-width: 85%; padding: 10px 13px; border-radius: 14px; white-space: pre-wrap; line-height: 1.45; }
+.msg.cliente { background: var(--panel-2); justify-self: start; border-bottom-left-radius: 4px; }
+.msg.soporte { background: var(--acento-claro); justify-self: end; border-bottom-right-radius: 4px; }
+.msg small { display: block; color: var(--suave); font-size: .75rem; margin-top: 4px; }
+.msg img { display: block; max-width: 100%; max-height: 260px; border-radius: 8px; margin-top: 8px; cursor: zoom-in; }
+.diag { font-size: .82rem; background: var(--panel-2); border-radius: 12px; padding: 10px 12px; display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; }
+.diag b { color: var(--suave); font-weight: 600; }
+.diag pre { grid-column: 1 / -1; white-space: pre-wrap; margin: 6px 0 0; font-size: .76rem; max-height: 160px; overflow: auto; }
+.modal.ancho { width: min(820px, 100%); }
+.barra { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+input, select, textarea { width: 100%; border: 1px solid var(--borde); background: var(--panel); border-radius: 10px; padding: 9px 11px; }
+input:focus, select:focus, textarea:focus { outline: 2px solid color-mix(in srgb, var(--acento) 45%, transparent); border-color: var(--acento); }
+.barra input[type=search] { flex: 1; min-width: 180px; }
+label { display: grid; gap: 4px; font-size: .85rem; font-weight: 650; color: var(--suave); }
+.lista { display: grid; gap: 12px; }
+.tarjeta { background: var(--panel); border: 1px solid var(--borde); border-radius: var(--radio); padding: 14px 16px; box-shadow: var(--sombra); display: grid; gap: 10px; }
+.tarjeta.bloqueada { opacity: .75; border-style: dashed; }
+.t-cab { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.t-cab h3 { margin: 0; font-size: 1.08rem; margin-right: auto; }
+.clave { font-family: Consolas, "SFMono-Regular", monospace; font-size: 1.05rem; letter-spacing: .05em; background: var(--panel-2); border: 1px dashed var(--borde); padding: 4px 10px; border-radius: 9px; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px 18px; color: var(--suave); font-size: .9rem; }
+.meta b { color: var(--texto); }
+.badge { display: inline-flex; align-items: center; gap: 4px; font-size: .76rem; font-weight: 750; padding: 2px 9px; border-radius: 999px; background: var(--panel-2); color: var(--suave); white-space: nowrap; }
+.badge.verde { background: var(--ok-claro); color: var(--ok); }
+.badge.amarillo { background: var(--aviso-claro); color: var(--aviso); }
+.badge.rojo { background: var(--peligro-claro); color: var(--peligro); }
+.badge.azul { background: var(--acento-claro); color: var(--acento); }
+.pcs { display: grid; gap: 6px; }
+.pc { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--panel-2); border-radius: 10px; padding: 6px 10px; font-size: .88rem; }
+.pc.respaldo { background: var(--acento-claro); }
+.pc.respaldo b { color: var(--acento); }
+.pc code { font-size: .82rem; color: var(--suave); }
+.pc .det { color: var(--suave); margin-left: auto; }
+.acciones { display: flex; gap: 6px; flex-wrap: wrap; }
+.vacio { text-align: center; color: var(--suave); padding: 40px 10px; background: var(--panel); border: 1px dashed var(--borde); border-radius: var(--radio); }
+table { width: 100%; border-collapse: collapse; background: var(--panel); border-radius: var(--radio); overflow: hidden; box-shadow: var(--sombra); }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--borde); font-size: .9rem; vertical-align: top; }
+th { font-size: .78rem; color: var(--suave); background: var(--panel-2); }
+.tabla-wrap { overflow-x: auto; border-radius: var(--radio); }
+.aviso { padding: 10px 14px; border-radius: 12px; background: var(--aviso-claro); color: var(--aviso); font-weight: 600; margin-bottom: 14px; }
+.aviso.peligro { background: var(--peligro-claro); color: var(--peligro); }
+.login { min-height: 100vh; display: grid; place-items: center; padding: 16px; }
+.login form { width: min(380px, 100%); background: var(--panel); border: 1px solid var(--borde); border-radius: 22px; padding: 26px; box-shadow: var(--sombra); display: grid; gap: 14px; }
+.login h1 { margin: 0; font-size: 1.3rem; }
+.check { display: flex; align-items: center; gap: 8px; font-weight: 500; color: var(--texto); }
+.check input { width: auto; }
+.overlay { position: fixed; inset: 0; background: rgba(10, 12, 25, .45); display: grid; place-items: center; padding: 16px; z-index: 10; }
+.modal { width: min(520px, 100%); max-height: 92vh; overflow: auto; background: var(--panel); border-radius: 20px; padding: 22px; display: grid; gap: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+.modal h2 { margin: 0; font-size: 1.2rem; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.full { grid-column: 1 / -1; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips button { border: 1px solid var(--borde); background: var(--panel-2); border-radius: 999px; padding: 4px 11px; cursor: pointer; font-size: .82rem; font-weight: 650; }
+.grande { font-family: Consolas, monospace; font-size: 1.5rem; letter-spacing: .06em; text-align: center; padding: 14px; background: var(--panel-2); border: 2px dashed var(--etiqueta); border-radius: 14px; word-break: break-all; }
+.codigo { font-family: Consolas, monospace; font-size: .8rem; word-break: break-all; background: var(--panel-2); padding: 10px; border-radius: 10px; }
+.toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--texto); color: var(--bg); padding: 10px 18px; border-radius: 12px; font-weight: 650; z-index: 20; box-shadow: var(--sombra); max-width: calc(100% - 32px); }
+.toast.error { background: var(--peligro); color: #fff; }
+.det { color: var(--suave); font-size: .85rem; }
+@media (max-width: 560px) { .grid2 { grid-template-columns: 1fr; } .t-cab h3 { width: 100%; } }
+.fila-sospechosa td { background: #fff1f0; }
+
+/* --- Lista compacta de licencias: fila resumen + detalle desplegable --- */
+.tarjeta.lic { padding: 0; gap: 0; overflow: hidden; }
+.tarjeta.lic.abierta { border-color: var(--acento); }
+.t-resumen { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 9px 14px; cursor: pointer; user-select: none; }
+.t-resumen:hover { background: var(--panel-2); }
+.t-resumen:focus-visible { outline: 2px solid var(--acento); outline-offset: -2px; }
+.t-resumen h3 { margin: 0; font-size: 1rem; flex: 1 1 160px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.t-resumen .clave { font-size: .85rem; padding: 2px 8px; user-select: text; cursor: text; }
+.t-resumen .srv { color: var(--suave); font-size: .82rem; font-weight: 650; white-space: nowrap; }
+.luz { width: 11px; height: 11px; border-radius: 50%; flex: none; background: var(--borde); }
+.luz.ok { background: var(--ok); }
+.luz.mal { background: var(--peligro); }
+.flecha { width: 8px; height: 8px; margin: 0 6px 3px 2px; border-right: 2px solid var(--suave); border-bottom: 2px solid var(--suave); transform: rotate(45deg); transition: transform .15s; flex: none; }
+.tarjeta.lic.abierta .flecha { transform: rotate(225deg); margin-bottom: 0; margin-top: 3px; }
+.t-detalle { display: grid; gap: 10px; padding: 12px 16px 14px; border-top: 1px solid var(--borde); }
+.t-detalle[hidden] { display: none; }
+.t-fijo { display: grid; gap: 8px; padding: 8px 14px 10px; border-top: 1px solid var(--borde); }
+.t-fijo .pc.respaldo { margin: 0; }
+@media (max-width: 700px) { .t-resumen { flex-wrap: wrap; } .t-resumen h3 { flex-basis: calc(100% - 60px); } }
 </style>
 </head>
 <body>
-<header>
-  <h1>Licencias Comida</h1>
-  <a href="mipos-licencias.html">Licencias MiPOS</a>
-  <span style="flex:1"></span>
-  <span id="sesion" class="fila oculto">
-    <button type="button" id="nueva">Nueva licencia</button>
-    <button type="button" id="descargar">Descargar la base</button>
-    <button type="button" id="salir">Salir</button>
-  </span>
-</header>
-<main>
-  <section id="entrada" class="tarjeta">
-    <h2>Entrar</h2>
-    <p class="suave">Esta clave es la de administración de Comida. No es una licencia ni la clave privada.</p>
-    <form id="login" class="fila">
-      <input id="clave-admin" type="password" autocomplete="current-password" placeholder="Clave de administrador" required>
-      <button class="lleno" type="submit">Entrar</button>
-    </form>
-    <p id="error-login" class="aviso oculto"></p>
-  </section>
-  <section id="panel" class="oculto">
-    <div class="fila">
-      <button type="button" data-tab="clientes" class="lleno">Clientes</button>
-      <button type="button" data-tab="pruebas">Pruebas</button>
-      <button type="button" data-tab="planes">Planes</button>
-      <button type="button" data-tab="ventas">Ventas</button>
-      <button type="button" data-tab="soporte">Soporte</button>
-      <button type="button" data-tab="offline">Código sin internet</button>
-      <button type="button" data-tab="historial">Historial</button>
-    </div>
-    <div id="clientes" class="tarjeta">
-      <div class="fila">
-        <input id="buscar" placeholder="Buscar cliente, clave o equipo" style="flex:1">
-      </div>
-      <div id="lista"></div>
-    </div>
-    <div id="pruebas" class="tarjeta oculto"></div>
-    <div id="planes" class="tarjeta oculto"></div>
-    <div id="ventas" class="tarjeta oculto"></div>
-    <div id="soporte" class="tarjeta oculto"></div>
-    <div id="offline" class="tarjeta oculto">
-      <p class="suave">Genera un código COMIDA1 para pegarlo en el equipo cuando no hay internet. No ocupa un cupo de la clave de producto.</p>
-      <form id="form-offline">
-        <label>Cliente<input name="cliente" required maxlength="80"></label>
-        <label>Código del equipo<input name="equipo" required placeholder="XXXX-XXXX-XXXX-XXXX" class="codigo"></label>
-        <label>Vencimiento
-          <select name="plazo">
-            <option value="">Sin vencimiento</option>
-            <option value="mes">Un mes</option>
-            <option value="anio">Un año</option>
-            <option value="fecha">Elegir fecha</option>
-          </select>
-        </label>
-        <label>Fecha<input name="vence" type="date"></label>
-        <button class="lleno" type="submit">Generar código</button>
-      </form>
-      <p id="codigo-offline" class="codigo"></p>
-    </div>
-    <div id="historial" class="tarjeta oculto"></div>
-  </section>
-</main>
-<dialog id="dlg">
-  <form id="form-clave" method="dialog">
-    <h2 id="dlg-titulo">Nueva licencia</h2>
-    <input type="hidden" name="id">
-    <label>Cliente<input name="cliente" required maxlength="80"></label>
-    <label>Contacto<input name="contacto" maxlength="80" placeholder="Correo o teléfono"></label>
-    <label>Equipos a la vez<input name="max_equipos" type="number" min="1" max="20" value="1"></label>
-    <label>Plazo
-      <select name="plazo">
-        <option value="">Sin vencimiento</option>
-        <option value="mes">Un mes desde hoy</option>
-        <option value="anio">Un año desde hoy</option>
-        <option value="fecha">Mantener o elegir fecha</option>
-      </select>
-    </label>
-    <label>Vence<input name="vence" type="date"></label>
-    <label>Notas<textarea name="notas" maxlength="200" rows="2"></textarea></label>
-    <label>Estado
-      <select name="estado">
-        <option value="activa">Activa</option>
-        <option value="suspendida">Suspendida</option>
-      </select>
-    </label>
-    <div class="fila">
-      <button type="submit" class="lleno">Guardar</button>
-      <button type="button" id="dlg-cerrar">Cancelar</button>
-    </div>
-  </form>
-</dialog>
+<div id="app"></div>
 <script>
+'use strict';
 const API = '/api/comida-admin/';
-const E = { token: sessionStorage.getItem('comida-admin') || '', datos: null };
+const LOGO = '<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="11" fill="#c44818"/><path fill="#fff" d="M10 9h2.2v7.2H10zm4 0h2.2v7.2H14zm4 0h2.2v7.2H18zM10 16.2h10.2v2.1h-4v9.2h-2.2v-9.2H10zM25.2 9h3.2l.6 12.2h-4.4zM24.6 21.2h4.6v2h-1.2v8.2h-2.2v-8.2h-1.2z"/></svg>';
+const E = { token: null, datos: null, tab: 'claves', q: '' };
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fecha = f => f ? new Date(f.length === 10 ? f + 'T12:00' : f).toLocaleDateString('es-CL') : '';
+const fechaHora = f => f ? new Date(f).toLocaleString('es-CL', { dateStyle: 'short', timeStyle: 'short' }) : '—';
+const diasHasta = f => f ? Math.round((new Date(f + 'T12:00') - new Date(E.datos.hoy + 'T12:00')) / 86400000) : null;
+function hace(f) {
+  if (!f) return 'nunca';
+  const m = Math.round((Date.now() - new Date(f)) / 60000);
+  if (m < 2) return 'recién'; if (m < 60) return `hace ${m} min`;
+  const h = Math.round(m / 60); if (h < 36) return `hace ${h} h`;
+  return `hace ${Math.round(h / 24)} días`;
+}
+function sumar(f, { dias = 0, meses = 0 }) {
+  const d = new Date((f && f > E.datos.hoy ? f : E.datos.hoy) + 'T12:00');
+  d.setMonth(d.getMonth() + meses); d.setDate(d.getDate() + dias);
+  return d.toISOString().slice(0, 10);
+}
+function guardarToken(t, recordar) {
+  E.token = t;
+  try { sessionStorage.setItem('comida_admin', t); if (recordar) localStorage.setItem('comida_admin', t); } catch (e) { /* sin almacenamiento */ }
+}
+function leerToken() { try { return sessionStorage.getItem('comida_admin') || localStorage.getItem('comida_admin'); } catch (e) { return null; } }
+function salir() { try { sessionStorage.removeItem('comida_admin'); localStorage.removeItem('comida_admin'); } catch (e) { /* nada */ } E.token = null; pintarLogin(); }
 
-function esc(s) {
-  return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+function toast(msg, tipo = 'ok') {
+  const t = document.createElement('div');
+  t.className = 'toast ' + tipo; t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), tipo === 'error' ? 6000 : 2600);
 }
-function fecha(iso) {
-  if (!iso) return 'Sin vencimiento';
-  const [a, m, d] = String(iso).slice(0, 10).split('-');
-  return d ? `${d}-${m}-${a}` : iso;
+async function api(ruta, { method = 'GET', body } = {}) {
+  const r = await fetch(API + ruta, { method, headers: { Authorization: 'Bearer ' + E.token, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401) { salir(); throw new Error(d.error || 'Sesión expirada'); }
+  if (!r.ok) throw new Error(d.error || 'Error ' + r.status);
+  return d;
 }
-async function api(ruta, opts = {}) {
-  const r = await fetch(API + ruta, {
-    method: opts.method || 'GET',
-    headers: { Authorization: 'Bearer ' + E.token, ...(opts.body ? { 'Content-Type': 'application/json' } : {}) },
-    body: opts.body ? JSON.stringify(opts.body) : undefined,
+function modal(html) {
+  const ov = document.createElement('div');
+  ov.className = 'overlay'; ov.innerHTML = `<div class="modal">${html}</div>`;
+  document.body.appendChild(ov);
+  const m = { el: ov.firstElementChild, cerrar: () => ov.remove() };
+  ov.addEventListener('mousedown', e => { if (e.target === ov) m.cerrar(); });
+  $$('[data-cerrar]', ov).forEach(b => b.addEventListener('click', m.cerrar));
+  setTimeout(() => { const f = $('[autofocus]', ov) || $('input', ov); if (f) f.focus(); }, 30);
+  return m;
+}
+function copiarConSeleccion(t) {
+  const ta = document.createElement('textarea');
+  ta.value = t;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed';
+  ta.style.top = '0';
+  ta.style.left = '0';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  ta.remove();
+  return ok;
+}
+async function copiar(t) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(t);
+      toast('Copiado');
+      return;
+    }
+  } catch (e) { /* el navegador no dejó el portapapeles: se intenta de otra forma */ }
+  if (copiarConSeleccion(t)) { toast('Copiado'); return; }
+  const m = modal(`<h2>Clave</h2><input id="copiar-manual" readonly value="${esc(t)}" style="font-family:Consolas,monospace;font-size:1.1rem;text-align:center">
+    <div class="det">Selecciónala y cópiala con Ctrl+C.</div>
+    <div class="acciones" style="justify-content:flex-end"><button class="btn primario" data-cerrar>Listo</button></div>`);
+  const input = $('#copiar-manual', m.el);
+  if (input) { input.focus(); input.select(); }
+}
+function telefono(c) {
+  const d = String(c || '').replace(/\D/g, '');
+  return d.length === 9 && d[0] === '9' ? '56' + d : d.length >= 10 ? d : '';
+}
+function linkWhatsApp(k) {
+  const msg = `Hola ${k.cliente} 👋\nTu clave de MiPosFood es:\n*${k.clave}*\n\nAbre MiPosFood, escríbela donde dice «Clave de producto» y presiona Activar. Solo necesitas internet para activar.`;
+  return `https://wa.me/${telefono(k.contacto)}?text=${encodeURIComponent(msg)}`;
+}
+
+// ------------------------------------------------------------------ login
+function pintarLogin(error) {
+  $('#app').innerHTML = `<div class="login"><form id="f-login">
+    <div class="marca">${LOGO}<div><h1>Licencias Comida</h1><small>Administración</small></div></div>
+    ${error ? `<div class="aviso peligro">${esc(error)}</div>` : ''}
+    <label>Clave de administrador<input type="password" name="t" autocomplete="current-password" autofocus></label>
+    <label class="check"><input type="checkbox" name="r"> Recordar en este equipo</label>
+    <button class="btn primario">Entrar</button></form></div>`;
+  $('#f-login').addEventListener('submit', async e => {
+    e.preventDefault();
+    guardarToken(e.target.t.value, e.target.r.checked);
+    try { await cargar(); } catch (err) { pintarLogin(err.message); }
   });
-  const data = await r.json().catch(() => ({}));
-  if (r.status === 401) { salir(); throw new Error(data.error || 'Clave incorrecta'); }
-  if (!r.ok) throw new Error(data.error || 'No se pudo completar');
-  return data;
 }
-function entrar() {
-  document.getElementById('entrada').classList.add('oculto');
-  document.getElementById('panel').classList.remove('oculto');
-  document.getElementById('sesion').classList.remove('oculto');
-}
-function salir() {
-  E.token = '';
-  sessionStorage.removeItem('comida-admin');
-  document.getElementById('entrada').classList.remove('oculto');
-  document.getElementById('panel').classList.add('oculto');
-  document.getElementById('sesion').classList.add('oculto');
-}
-function pintar() {
-  const q = document.getElementById('buscar').value.trim().toLowerCase();
-  const lista = document.getElementById('lista');
-  const claves = (E.datos?.claves || []).filter((c) => {
-    const texto = [c.cliente, c.clave, c.contacto, c.notas, ...(c.equipos || []).map((e) => e.equipo + ' ' + e.nombre_pc)].join(' ').toLowerCase();
-    return !q || texto.includes(q);
-  });
-  lista.innerHTML = claves.map((c) => {
-    const equipos = (c.equipos || []).map((e) => `<div class="fila"><span class="codigo">${esc(e.equipo)}</span> <span class="suave">${esc(e.nombre_pc || '')}</span>
-      <button type="button" data-liberar="${c.id}" data-act="${e.id}">Liberar</button></div>`).join('') || '<span class="suave">Ningún equipo todavía</span>';
-    return `<article class="tarjeta">
-      <div class="fila"><strong>${esc(c.cliente)}</strong> <span class="pill ${c.estado === 'activa' ? '' : 'mal'}">${esc(c.estado)}</span>
-        <span class="suave">${(c.equipos || []).length}/${c.max_equipos} equipos · ${esc(fecha(c.vence))}</span></div>
-      <div class="codigo">${esc(c.clave)}</div>
-      <p class="suave">${esc(c.contacto || '')} ${esc(c.notas || '')}</p>
-      ${equipos}
-      <div class="fila">
-        <button type="button" data-editar="${c.id}">Editar</button>
-        <button type="button" class="mal" data-borrar="${c.id}">Revocar</button>
-      </div>
-    </article>`;
-  }).join('') || '<p class="suave">No hay licencias con esa búsqueda.</p>';
-}
+
+// ------------------------------------------------------------------ principal
 async function cargar() {
   E.datos = await api('resumen');
   pintar();
 }
-document.getElementById('login').addEventListener('submit', async (ev) => {
-  ev.preventDefault();
-  E.token = document.getElementById('clave-admin').value;
-  const aviso = document.getElementById('error-login');
-  try {
-    await cargar();
-    sessionStorage.setItem('comida-admin', E.token);
-    aviso.classList.add('oculto');
-    entrar();
-  } catch (e) {
-    aviso.textContent = e.message;
-    aviso.classList.remove('oculto');
-    E.token = '';
-  }
-});
-document.getElementById('salir').onclick = salir;
-document.getElementById('buscar').addEventListener('input', pintar);
-document.querySelectorAll('[data-tab]').forEach((b) => b.onclick = async () => {
-  document.querySelectorAll('[data-tab]').forEach((x) => x.classList.toggle('lleno', x === b));
-  for (const id of ['clientes', 'pruebas', 'planes', 'ventas', 'soporte', 'offline', 'historial']) document.getElementById(id).classList.toggle('oculto', id !== b.dataset.tab);
-  if (b.dataset.tab === 'pruebas') {
-    const r = await api('pruebas');
-    document.getElementById('pruebas').innerHTML = '<h2>Pruebas</h2>' + ((r.pruebas || []).map((p) =>
-      `<div class="fila"><span class="codigo">${esc(p.equipo)}</span> <span>${esc(p.nombre_pc || '')}</span> <span class="suave">desde ${esc(fecha(p.inicio))}</span>
-        <button type="button" data-reiniciar="${esc(p.equipo)}">Dar otra prueba</button></div>`).join('') || '<p class="suave">No hay pruebas.</p>');
-  }
-  if (b.dataset.tab === 'planes') {
-    const r = await api('planes');
-    const pesos = (n) => '$' + Number(n || 0).toLocaleString('es-CL');
-    document.getElementById('planes').innerHTML = '<h2>Planes</h2><p class="suave">El precio guardado es neto. La página de compra cobra ese neto más IVA 19%. <a href="comida-comprar.html" target="_blank" rel="noopener">Abrir la página de compra</a></p><table><tr><th>Plan</th><th>Neto</th><th>Cliente paga</th><th>Duración</th><th>Equipos</th></tr>' +
-      (r.planes || []).map((p) => `<tr><td>${esc(p.nombre)}</td><td>${pesos(p.precio)}</td><td><b>${pesos(p.total)}</b></td><td>${p.meses ? p.meses + ' meses' : 'Perpetua'}</td><td>${p.equipos}</td></tr>`).join('') + '</table>';
-  }
-  if (b.dataset.tab === 'ventas') {
-    const r = await api('ventas');
-    document.getElementById('ventas').innerHTML = '<h2>Ventas</h2><table><tr><th>Cuándo</th><th>Cliente</th><th>Plan</th><th>Cobrado</th><th>Estado</th><th>Correo</th></tr>' +
-      (r.ventas || []).map((v) => `<tr><td>${esc(v.creado || '')}</td><td>${esc(v.nombre)}<div class="suave">${esc(v.email)}</div></td><td>${esc(v.plan_nombre)}</td><td>$${Number(v.precio || 0).toLocaleString('es-CL')}</td><td>${esc(v.estado)}</td><td>${esc(v.correo || '')}</td></tr>`).join('') + '</table>';
-  }
-  if (b.dataset.tab === 'soporte') {
-    const r = await api('soporte');
-    document.getElementById('soporte').innerHTML = '<h2>Soporte</h2>' + ((r.casos || []).map((t) =>
-      `<article class="tarjeta" data-caso="${t.id}"><div class="fila"><strong>#${t.id} ${esc(t.cliente || '')}</strong> <span class="pill">${esc(t.estado)}</span> ${t.sin_leer_soporte ? '<span class="pill mal">nuevo</span>' : ''}</div>
-        <p>${esc(t.asunto)}</p><p class="suave">${esc(t.email)}</p><div class="msgs"></div>
-        <form class="fila"><input name="texto" placeholder="Respuesta" style="flex:1" required><button class="lleno">Enviar</button></form></article>`).join('') || '<p class="suave">No hay casos.</p>');
-  }
-  if (b.dataset.tab === 'historial') {
-    const r = await api('eventos');
-    document.getElementById('historial').innerHTML = '<h2>Historial</h2><table><tr><th>Cuándo</th><th>Qué</th><th>Detalle</th></tr>' +
-      (r.eventos || []).map((e) => `<tr><td>${esc(e.fecha)}</td><td>${esc(e.tipo)}</td><td>${esc(e.clave)} ${esc(e.equipo)} ${esc(e.detalle)}</td></tr>`).join('') + '</table>';
-  }
-});
-function abrirForm(c) {
-  const f = document.getElementById('form-clave');
-  f.id.value = c ? c.id : '';
-  f.cliente.value = c ? c.cliente : '';
-  f.contacto.value = c ? c.contacto : '';
-  f.max_equipos.value = c ? c.max_equipos : 1;
-  f.plazo.value = '';
-  f.vence.value = c && c.vence ? c.vence : '';
-  f.notas.value = c ? c.notas : '';
-  f.estado.value = c ? c.estado : 'activa';
-  document.getElementById('dlg-titulo').textContent = c ? 'Editar licencia' : 'Nueva licencia';
-  document.getElementById('dlg').showModal();
+function pintar() {
+  const d = E.datos;
+  if (!E.timerEstados) E.timerEstados = setInterval(async () => {
+    if (!E.token || E.tab !== 'claves' || $('.overlay') || document.activeElement?.id === 'q') return;
+    const scroll = window.scrollY;
+    try { E.datos = await api('resumen'); vistaClaves(); window.scrollTo(0, scroll); } catch (e) { /* sesión cerrada o sin conexión */ }
+  }, 60_000);
+  const activas = d.claves.filter(k => k.estado === 'activa' && !k.archivada);
+  const pcs = d.claves.filter(k => !k.archivada).reduce((a, k) => a + k.equipos.filter(x => x.estado === 'activa').length, 0);
+  const pronto = activas.filter(k => k.vence && diasHasta(k.vence) <= 30).length;
+  const enPrueba = d.pruebas.filter(p => p.estado !== 'bloqueada' && !p.licencia_vigente && !pruebaArchivada(p)).length;
+  const mes = d.hoy.slice(0, 7);
+  const ventasMes = d.compras.filter(c => c.estado === 'aprobada' && String(c.pagado || '').slice(0, 7) === mes).reduce((a, c) => a + c.precio, 0);
+  $('#app').innerHTML = `<div class="envoltura">
+    <header><div class="marca">${LOGO}<div><h1>Licencias Comida</h1><small>Claves de producto, pruebas y equipos</small></div></div>
+      <a class="btn" href="mipos-licencias.html">Licencias MiPOS</a>
+      <a class="btn" href="boti-licencias.html">Licencias MiPosBoti</a>
+      <button class="btn primario" id="b-nueva">+ Nueva clave</button><button class="btn" id="b-salir">Salir</button></header>
+    ${d.config.firma !== 'ok' ? `<div class="aviso peligro">El servidor no puede firmar licencias: ${esc(d.config.firma)}</div>` : ''}
+    ${d.config.mercado_pago === 'falta' && d.planes.length ? '<div class="aviso">Para vender en línea falta el secreto <b>MP_ACCESS_TOKEN</b> (tu Access Token de Mercado Pago) en Cloudflare.</div>' : ''}
+    ${d.config.mercado_pago === 'prueba' ? '<div class="aviso">Mercado Pago está en <b>modo de prueba</b> (token TEST-): los pagos no son reales.</div>' : ''}
+    ${d.config.correo === 'falta' && d.planes.length ? '<div class="aviso">Sin correo configurado (RESEND_API_KEY y EMAIL_REMITENTE): las licencias se activan igual, pero no se envía el correo.</div>' : ''}
+    <div class="stats">
+      <div class="stat"><span>Clientes activos</span><strong>${activas.length}</strong></div>
+      <div class="stat"><span>PCs activados</span><strong>${pcs}</strong></div>
+      <div class="stat"><span>Vencen en 30 días</span><strong style="color:${pronto ? 'var(--aviso)' : 'inherit'}">${pronto}</strong></div>
+      <div class="stat"><span>Pruebas en curso</span><strong>${enPrueba}</strong></div>
+      <div class="stat"><span>Ventas web este mes</span><strong>$${ventasMes.toLocaleString('es-CL')}</strong></div>
+    </div>
+    <div class="tabs">${[['claves', 'Clientes'], ['nuevos', `Nuevos${(d.instalaciones || []).length ? ` <span class="burbuja">${d.instalaciones.length}</span>` : ''}`], ['soporte', `Soporte${d.soporte && d.soporte.sin_leer ? ` <span class="burbuja">${d.soporte.sin_leer}</span>` : ''}`], ['ventas', 'Ventas'], ['planes', 'Planes y precios'], ['pruebas', 'Pruebas gratis'], ['codigo', 'Código sin internet'], ['historial', 'Historial']]
+      .map(([k, t]) => `<button data-tab="${k}" class="${E.tab === k ? 'activo' : ''}">${t}</button>`).join('')}</div>
+    <div id="contenido"></div></div>`;
+  $('#b-nueva').addEventListener('click', () => formClave());
+  $('#b-salir').addEventListener('click', salir);
+  $$('[data-tab]').forEach(b => b.addEventListener('click', () => { E.tab = b.dataset.tab; pintar(); }));
+  ({ claves: vistaClaves, nuevos: vistaNuevos, soporte: vistaSoporte, ventas: vistaVentas, planes: vistaPlanes, pruebas: vistaPruebas, codigo: vistaCodigo, historial: vistaHistorial })[E.tab]();
 }
-document.getElementById('nueva').onclick = () => abrirForm(null);
-document.getElementById('dlg-cerrar').onclick = () => document.getElementById('dlg').close();
-document.getElementById('form-clave').addEventListener('submit', async (ev) => {
-  ev.preventDefault();
-  const f = ev.target;
-  const cuerpo = {
-    cliente: f.cliente.value, contacto: f.contacto.value, max_equipos: Number(f.max_equipos.value),
-    plazo: f.plazo.value, vence: f.vence.value, notas: f.notas.value, estado: f.estado.value,
+
+function badgeVence(k) {
+  if (k.estado !== 'activa') return '<span class="badge rojo">Suspendida</span>';
+  if (!k.vence) return '<span class="badge verde">Sin vencimiento</span>';
+  const n = diasHasta(k.vence);
+  if (n < 0) return `<span class="badge rojo">Venció el ${fecha(k.vence)}</span>`;
+  return `<span class="badge ${n <= 30 ? 'amarillo' : 'verde'}">Vence ${fecha(k.vence)}${n <= 30 ? ` (${n} días)` : ''}</span>`;
+}
+
+function diaIso(f) {
+  const s = String(f || '');
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  const t = Date.parse(s);
+  if (!Number.isFinite(t)) return '';
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Santiago', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(t));
+}
+function sumarMesesIso(iso, meses) {
+  const [y, m, d] = iso.split('-').map(Number);
+  const total = y * 12 + (m - 1) + meses;
+  const ny = Math.floor(total / 12);
+  const nm = total % 12;
+  const ultimo = new Date(Date.UTC(ny, nm + 1, 0)).getUTCDate();
+  return `${ny}-${String(nm + 1).padStart(2, '0')}-${String(Math.min(d, ultimo)).padStart(2, '0')}`;
+}
+function llevaConNosotros(creado, hoyIso) {
+  const inicio = diaIso(creado);
+  const fin = diaIso(hoyIso);
+  if (!inicio || !fin || fin < inicio) return '';
+  if (inicio === fin) return 'desde hoy';
+  let years = 0;
+  while (sumarMesesIso(inicio, (years + 1) * 12) <= fin) years++;
+  const trasAnios = sumarMesesIso(inicio, years * 12);
+  let months = 0;
+  while (sumarMesesIso(trasAnios, months + 1) <= fin) months++;
+  const trasMeses = sumarMesesIso(trasAnios, months);
+  const days = Math.round((Date.parse(`${fin}T12:00:00Z`) - Date.parse(`${trasMeses}T12:00:00Z`)) / 86400000);
+  const partes = [];
+  if (years) partes.push(years === 1 ? '1 año' : `${years} años`);
+  if (months) partes.push(months === 1 ? '1 mes' : `${months} meses`);
+  if (days) partes.push(days === 1 ? '1 día' : `${days} días`);
+  if (!partes.length) return 'desde hoy';
+  return `lleva ${partes.length === 1 ? partes[0] : `${partes.slice(0, -1).join(', ')} y ${partes.at(-1)}`} con nosotros`;
+}
+function tamanoRespaldo(n) {
+  const b = Number(n) || 0;
+  if (b < 1024) return b + ' B';
+  if (b < 1048576) return (b / 1024).toFixed(0) + ' KB';
+  return (b / 1048576).toFixed(1) + ' MB';
+}
+function textoRespaldo(r) {
+  if (!r || !r.estado) return 'Sin respaldo en la nube.';
+  if (r.estado === 'pendiente') return `Pendiente${r.pedido ? ` desde ${fechaHora(r.pedido)}` : ''}. El PC principal lo sube solo.`;
+  if (r.estado === 'error') return `Error${r.error ? `: ${r.error}` : ''}`;
+  if (r.estado === 'listo') return `Listo ${fechaHora(r.listo)} · ${tamanoRespaldo(r.tamano)}`;
+  return r.estado;
+}
+function bloqueRespaldo(k) {
+  const listo = k.respaldo && k.respaldo.estado === 'listo';
+  return `<div class="pc respaldo"><b>Respaldo</b><span>${esc(textoRespaldo(k.respaldo))}</span>
+    <button type="button" class="btn chico primario" data-pedir-respaldo>Pedir respaldo</button>
+    <button type="button" class="btn chico" data-bajar-respaldo${listo ? '' : ' disabled title="Todavía no hay un archivo listo"'}>Descargar</button></div>`;
+}
+function contactoReciente(ultimo) {
+  const instante = Date.parse(ultimo || '');
+  const delta = Date.now() - instante;
+  return Number.isFinite(instante) && delta >= -60000 && delta < 5 * 60 * 1000;
+}
+const servidorConectado = x => contactoReciente(x.ultimo_contacto);
+function luzConexion(ultimo) {
+  const conectado = contactoReciente(ultimo);
+  return `<span class="badge ${conectado ? 'verde' : 'rojo'}"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor"></i>${conectado ? 'Conectado' : 'Sin contacto'}</span>`;
+}
+
+let verArchivadosClientes = false;
+function vistaClaves() {
+  const c = $('#contenido');
+  const nArchivo = E.datos.claves.filter(k => k.archivada).length;
+  c.innerHTML = `<div class="barra"><input type="search" id="q" placeholder="Buscar cliente, clave o PC" value="${esc(E.q)}">
+    <button class="btn ${verArchivadosClientes ? 'primario' : ''}" id="b-claves-archivo">${verArchivadosClientes ? 'Ver vigentes' : `Ver archivados (${nArchivo})`}</button></div><div class="lista" id="lista"></div>`;
+  const pintarLista = () => {
+    const q = E.q.toLowerCase();
+    const base = E.datos.claves.filter(k => !!k.archivada === verArchivadosClientes);
+    const l = base.filter(k => !q || [k.cliente, k.clave, k.contacto, k.notas, ...k.equipos.map(x => x.nombre_pc + ' ' + x.equipo)].join(' ').toLowerCase().includes(q));
+    $('#lista').innerHTML = l.length ? l.map(k => {
+      const activos = k.equipos.filter(x => x.estado === 'activa');
+      const abierta = E.abierta === k.id;
+      const hayServ = activos.length > 0;
+      const algunoConectado = activos.some(servidorConectado);
+      const luz = k.estado !== 'activa' ? ['', 'Suspendida'] : !hayServ ? ['', 'Sin activar en ningún PC'] : algunoConectado ? ['ok', 'Servidor conectado'] : ['mal', 'Servidor sin contacto'];
+      const antiguedad = llevaConNosotros(k.creado, E.datos.hoy);
+      return `<article class="tarjeta lic ${abierta ? 'abierta' : ''} ${k.estado !== 'activa' ? 'bloqueada' : ''}" data-id="${k.id}">
+        <div class="t-resumen" role="button" tabindex="0" aria-expanded="${abierta}">
+          <i class="luz ${luz[0]}" title="${luz[1]}"></i><h3 title="${esc(k.cliente)}">${esc(k.cliente)}</h3>
+          <span class="clave">${esc(k.clave)}</span>${badgeVence(k)}<span class="srv" title="Servidores activados">${activos.length}/${k.max_equipos} srv</span>
+          <button type="button" class="btn chico" data-copiar="${esc(k.clave)}">Copiar</button>
+          <a class="btn chico verde" href="${linkWhatsApp(k)}" target="_blank" rel="noopener">WhatsApp</a><span class="flecha"></span></div>
+        <div class="t-fijo">
+          <div class="meta"><span>Creada: ${fecha(k.creado)}${antiguedad ? ` · <b>${esc(antiguedad)}</b>` : ''}</span></div>
+          ${k.estado === 'activa' ? bloqueRespaldo(k) : ''}</div>
+        <div class="t-detalle" ${abierta ? '' : 'hidden'}>
+        <div class="meta"><span><b>${k.cajas} caja${k.cajas === 1 ? '' : 's'} simultánea${k.cajas === 1 ? '' : 's'}</b></span><span>Servidores activados: <b>${activos.length} de ${k.max_equipos}</b></span>${k.contacto ? `<span>Contacto: <b>${esc(k.contacto)}</b></span>` : ''}
+          ${k.notas ? `<span><b>Nota interna:</b> ${esc(k.notas)}</span>` : ''}</div>
+        ${activos.length ? `<div class="pcs">${activos.map((x, i) => `<div class="pc"><b>Servidor: ${esc(x.nombre_pc || 'PC')}</b><code>${esc(x.equipo)}</code>
+          <span class="badge">v${esc(x.version || '?')}</span>${luzConexion(x.ultimo_contacto)}<span class="det">último contacto ${hace(x.ultimo_contacto)}</span>
+          <button class="btn chico" data-liberar="${esc(x.equipo)}" title="Para que la clave se pueda usar en otro PC">Liberar</button></div>
+          ${(x.puestos || []).map(p => `<div class="pc" style="margin-left:18px"><b>${esc(p.nombre || 'Equipo MiPosFood')}</b>${p.usuario ? `<span>${esc(p.usuario)}</span>` : ''}
+            ${luzConexion(p.ultimo_contacto)}<span class="det">último reporte ${hace(p.ultimo_contacto)}</span></div>`).join('') || '<div class="det" style="margin-left:18px">Sin cajas cliente reportadas todavía.</div>'}
+          <div class="det" style="margin-left:18px">El estado se actualiza cada minuto. Rojo significa más de 5 minutos sin reporte; el PC puede estar apagado, desconectado o con MiPosFood cerrado.</div>`).join('')}</div>`
+          : `<div class="det">Aún no se activa en ningún PC.</div>`}
+        <div class="acciones">
+          <button class="btn chico" data-renovar="1">+1 mes</button><button class="btn chico" data-renovar="12">+1 año</button>
+          <button class="btn chico" data-editar>Editar</button>
+          <button class="btn chico" data-archivar>${k.archivada ? 'Restaurar' : 'Archivar'}</button>
+          <button class="btn chico ${k.estado === 'activa' ? 'peligro' : ''}" data-estado>${k.estado === 'activa' ? 'Suspender' : 'Reactivar'}</button>
+          <button class="btn chico peligro" data-borrar style="margin-left:auto">Eliminar</button></div></div></article>`;
+    }).join('') : `<div class="vacio">${verArchivadosClientes ? 'No hay clientes archivados.' : (E.datos.claves.some(k => !k.archivada) ? 'Nada coincide con la búsqueda.' : 'Aún no hay claves. Crea la primera con “+ Nueva clave”.')}</div>`;
+    $$('#lista .tarjeta').forEach(t => {
+      const k = E.datos.claves.find(x => x.id === +t.dataset.id);
+      const cab = $('.t-resumen', t), det = $('.t-detalle', t);
+      const alternar = () => {
+        const abrir = det.hidden;
+        $$('#lista .tarjeta.lic.abierta').forEach(o => { o.classList.remove('abierta'); $('.t-detalle', o).hidden = true; $('.t-resumen', o).setAttribute('aria-expanded', 'false'); });
+        det.hidden = !abrir; t.classList.toggle('abierta', abrir); cab.setAttribute('aria-expanded', String(abrir));
+        E.abierta = abrir ? k.id : null;
+      };
+      cab.addEventListener('click', e => { if (!e.target.closest('button, a, .clave')) alternar(); });
+      $$('[data-copiar]', t).forEach(b => b.addEventListener('click', e => {
+        e.preventDefault();
+        e.stopPropagation();
+        copiar(k.clave);
+      }));
+      cab.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === cab) { e.preventDefault(); alternar(); } });
+      const accion = (sel, fn) => $$(sel, t).forEach(b => b.addEventListener('click', async () => {
+        b.disabled = true;
+        try { await fn(b); } catch (e) { toast(e.message, 'error'); }
+        b.disabled = false;
+      }));
+      accion('[data-editar]', () => formClave(k));
+      accion('[data-archivar]', async () => {
+        const archivar = !k.archivada;
+        if (archivar && !confirm(`¿Archivar a ${k.cliente}? La licencia sigue activa; solo se oculta de esta lista.`)) return;
+        await api(`claves/${k.id}/${archivar ? 'archivar' : 'restaurar'}`, { method: 'POST' });
+        toast(archivar ? 'Cliente archivado' : 'Cliente restaurado');
+        await cargar();
+      });
+      accion('[data-renovar]', async b => {
+        const vence = sumar(k.vence, { meses: +b.dataset.renovar });
+        await api('claves/' + k.id, { method: 'PUT', body: { vence } });
+        toast(`${k.cliente}: ahora vence el ${fecha(vence)}. Se actualiza sola en su PC.`); await cargar();
+      });
+      accion('[data-estado]', async () => {
+        const suspender = k.estado === 'activa';
+        if (suspender && !confirm(`¿Suspender a ${k.cliente}? MiPosFood se bloqueará en su PC la próxima vez que se conecte.`)) return;
+        await api('claves/' + k.id, { method: 'PUT', body: { estado: suspender ? 'bloqueada' : 'activa' } });
+        toast(suspender ? 'Clave suspendida' : 'Clave reactivada'); await cargar();
+      });
+      accion('[data-liberar]', async b => {
+        if (!confirm('¿Liberar este PC? Dejará de funcionar ahí y la clave quedará libre para activarla en otro computador.')) return;
+        await api(`claves/${k.id}/liberar`, { method: 'POST', body: { equipo: b.dataset.liberar } });
+        toast('PC liberado'); await cargar();
+      });
+      accion('[data-borrar]', async () => {
+        if (!confirm(`¿Eliminar la clave de ${k.cliente}? Sus PCs quedarán sin licencia. Si solo dejó de pagar, mejor usa Suspender.`)) return;
+        await api('claves/' + k.id, { method: 'DELETE' });
+        toast('Clave eliminada'); await cargar();
+      });
+      accion('[data-pedir-respaldo]', async () => {
+        await api('claves/' + k.id + '/respaldo', { method: 'POST', body: {} });
+        toast('Pedido enviado. El PC principal lo sube en los próximos minutos.');
+        await cargar();
+      });
+      accion('[data-bajar-respaldo]', async () => {
+        const ventana = window.open('', '_blank');
+        try {
+          const r = await api('claves/' + k.id + '/respaldo/descarga', { method: 'POST', body: {} });
+          if (ventana) ventana.location = r.url; else location.href = r.url;
+        } catch (e) { if (ventana) ventana.close(); throw e; }
+      });
+    });
   };
-  if (f.id.value) await api('claves/' + f.id.value, { method: 'POST', body: cuerpo });
-  else await api('claves', { method: 'POST', body: cuerpo });
-  document.getElementById('dlg').close();
-  await cargar();
-});
-document.getElementById('lista').onclick = async (ev) => {
-  const b = ev.target.closest('button');
-  if (!b) return;
-  if (b.dataset.editar) abrirForm((E.datos.claves || []).find((c) => String(c.id) === b.dataset.editar));
-  if (b.dataset.borrar && confirm('¿Revocar esta licencia? El equipo deja de poder renovarla.')) {
-    await api('claves/' + b.dataset.borrar, { method: 'DELETE' });
-    await cargar();
-  }
-  if (b.dataset.liberar && confirm('¿Liberar este equipo para usarlo en otro computador?')) {
-    await api(`claves/${b.dataset.liberar}/equipos/${b.dataset.act}`, { method: 'DELETE' });
-    await cargar();
-  }
-};
-document.getElementById('soporte').onclick = async (ev) => {
-  const form = ev.target.closest('form');
-  if (!form || ev.target.tagName !== 'BUTTON') return;
-  ev.preventDefault();
-  const art = form.closest('[data-caso]');
-  await api('soporte/' + art.dataset.caso + '/responder', { method: 'POST', body: { texto: form.texto.value, estado: 'en_curso' } });
-  form.texto.value = '';
-  art.querySelector('.pill').textContent = 'en_curso';
-};
-document.getElementById('soporte').addEventListener('click', async (ev) => {
-  const art = ev.target.closest('[data-caso]');
-  if (!art || ev.target.closest('form') || art.dataset.abierto) return;
-  art.dataset.abierto = '1';
-  const r = await api('soporte/' + art.dataset.caso);
-  art.querySelector('.msgs').innerHTML = (r.mensajes || []).map((m) => `<p><b>${m.autor === 'soporte' ? 'Tú' : 'Cliente'}:</b> ${esc(m.texto)}</p>`).join('');
-});
-document.getElementById('pruebas').onclick = async (ev) => {
-  const b = ev.target.closest('[data-reiniciar]');
-  if (!b || !confirm('¿Dejar que este equipo pida otra prueba?')) return;
-  await api('pruebas/' + encodeURIComponent(b.dataset.reiniciar) + '/reiniciar', { method: 'POST', body: {} });
-  b.closest('.fila').remove();
-};
-document.getElementById('form-offline').addEventListener('submit', async (ev) => {
-  ev.preventDefault();
-  const f = ev.target;
-  const r = await api('codigo', { method: 'POST', body: { cliente: f.cliente.value, equipo: f.equipo.value, plazo: f.plazo.value, vence: f.vence.value } });
-  document.getElementById('codigo-offline').textContent = r.codigo;
-});
-document.getElementById('descargar').onclick = async () => {
-  const r = await fetch(API + 'base', { headers: { Authorization: 'Bearer ' + E.token } });
-  if (!r.ok) { alert('No se pudo descargar la base'); return; }
-  const blob = await r.blob();
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'comida-licencias.json';
-  a.click();
-  URL.revokeObjectURL(a.href);
-};
-if (E.token) api('resumen').then((d) => { E.datos = d; entrar(); pintar(); }).catch(salir);
+  $('#q').addEventListener('input', e => { E.q = e.target.value; pintarLista(); });
+  $('#b-claves-archivo').addEventListener('click', () => { verArchivadosClientes = !verArchivadosClientes; vistaClaves(); });
+  pintarLista();
+}
+
+function vistaNuevos() {
+  const lista = E.datos.instalaciones || [];
+  $('#contenido').innerHTML = lista.length ? `<div class="lista">${lista.map(p => `<article class="tarjeta">
+      <div class="t-cab"><h3>${esc(p.cliente || 'Cliente nuevo')}</h3><span class="badge amarillo">Por habilitar</span></div>
+      <div class="meta"><span>PC: <b>${esc(p.nombre_pc || '—')}</b></span><span>Avisó: <b>${fechaHora(p.creado)}</b></span></div>
+      <div class="det">El equipo ya envió su código. Tocas Habilitar y queda activo a nombre de este cliente. Las licencias que ya existen no se modifican.</div>
+      <div class="acciones"><button class="btn primario" data-habilitar="${esc(p.equipo)}">Habilitar</button></div>
+    </article>`).join('')}</div>`
+    : `<div class="det">Cuando instales en un cliente nuevo, el equipo aparece aquí con el nombre que escribiste. Los clientes que ya tienen licencia no salen en esta lista.</div>`;
+  $$('[data-habilitar]').forEach(b => b.addEventListener('click', () => formHabilitar(lista.find(x => x.equipo === b.dataset.habilitar))));
+}
+
+function formHabilitar(p) {
+  if (!p) return;
+  const m = modal(`<form id="f-hab"><h2>Habilitar ${esc(p.cliente || 'cliente nuevo')}</h2>
+    <div class="det">Se crea la licencia de este cliente nuevo y se activa en el PC que acabas de instalar.</div>
+    <div class="grid2" style="margin-top:12px">
+      <label class="full">Cliente / negocio<input name="cliente" value="${esc(p.cliente || '')}" required autofocus></label>
+      <label>WhatsApp o contacto<input name="contacto" placeholder="+56912345678"></label>
+      <label>Cajas simultáneas<input name="cajas" type="number" min="1" max="50" value="1"></label>
+      <label>Vence<input name="vence" type="date"></label>
+    </div>
+    <div class="acciones" style="justify-content:flex-end"><button type="button" class="btn" data-cerrar>Cancelar</button><button class="btn primario">Habilitar</button></div></form>`);
+  const f = $('#f-hab', m.el);
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    try {
+      const r = await api('habilitar', { method: 'POST', body: { equipo: p.equipo, cliente: f.cliente.value, contacto: f.contacto.value, cajas: +f.cajas.value, vence: f.vence.value || null, max_equipos: 1 } });
+      m.cerrar();
+      toast('Licencia habilitada para ' + (r.cliente || f.cliente.value));
+      await cargar();
+    } catch (err) { toast(err.message, 'error'); }
+  });
+}
+
+function formClave(k) {
+  const m = modal(`<form id="f-clave"><h2>${k ? 'Editar ' + esc(k.cliente) : 'Nueva clave de producto'}</h2>
+    <div class="grid2" style="margin-top:12px">
+      <label class="full">Cliente / negocio<input name="cliente" value="${esc(k?.cliente || '')}" required autofocus placeholder="Ej: Almacén Rosita"></label>
+      <label>WhatsApp o contacto<input name="contacto" value="${esc(k?.contacto || '')}" placeholder="+56912345678"></label>
+      <label>Correo (para recordatorios de renovación)<input name="email" type="email" value="${esc(k?.email || '')}" placeholder="cliente@gmail.com"></label>
+      <label>Cajas simultáneas permitidas<input name="cajas" type="number" min="1" max="50" value="${k?.cajas || 1}"></label>
+      <label>Vence<input name="vence" type="date" value="${esc(k?.vence || '')}"></label>
+      <label>Instalaciones de servidor autorizadas<input name="max_equipos" type="number" min="1" max="20" value="${k?.max_equipos || 1}"></label>
+      <div class="full chips">${[['1 mes', 1], ['3 meses', 3], ['6 meses', 6], ['1 año', 12]].map(([t, n]) => `<button type="button" data-meses="${n}">${t}</button>`).join('')}
+        <button type="button" data-meses="0">Sin vencimiento</button></div>
+      <label class="full">Nota interna (solo visible en este panel)<textarea name="notas" rows="3" maxlength="500" placeholder="Motivo de asignación, activación manual, acuerdo, seguimiento…">${esc(k?.notas || '')}</textarea></label>
+    </div>
+    <div class="det" style="margin:10px 0">Las cajas simultáneas son los puestos que pueden vender a la vez en el local. Las instalaciones de servidor autorizadas cuentan en cuántos PC principales se puede activar la clave; las cajas cliente conectadas al mismo servidor no cuentan como otra instalación.</div>
+    <div class="acciones" style="justify-content:flex-end"><button type="button" class="btn" data-cerrar>Cancelar</button><button class="btn primario">${k ? 'Guardar' : 'Crear clave'}</button></div></form>`);
+  const f = $('#f-clave', m.el);
+  $$('[data-meses]', f).forEach(b => b.addEventListener('click', () => { f.vence.value = +b.dataset.meses ? sumar(null, { meses: +b.dataset.meses }) : ''; }));
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const body = { cliente: f.cliente.value, contacto: f.contacto.value, email: f.email.value, cajas: +f.cajas.value, vence: f.vence.value || null, max_equipos: +f.max_equipos.value, notas: f.notas.value };
+    try {
+      const r = await api(k ? 'claves/' + k.id : 'claves', { method: k ? 'PUT' : 'POST', body });
+      m.cerrar(); await cargar();
+      if (!k) claveCreada(r); else toast('Guardado. Su PC se actualiza solo en las próximas horas.');
+    } catch (err) { toast(err.message, 'error'); }
+  });
+}
+
+function claveCreada(k) {
+  const m = modal(`<h2>Clave creada para ${esc(k.cliente)}</h2>
+    <div class="grande">${esc(k.clave)}</div>
+    <div class="det">Envíasela al cliente. En MiPosFood la escribe donde dice “Clave de producto” y se activa solo.</div>
+    <div class="acciones" style="justify-content:flex-end"><button class="btn" id="c-copiar">Copiar</button>
+      <a class="btn verde" href="${linkWhatsApp(k)}" target="_blank" rel="noopener">Enviar por WhatsApp</a><button class="btn primario" data-cerrar>Listo</button></div>`);
+  $('#c-copiar', m.el).addEventListener('click', () => copiar(k.clave));
+}
+
+const fin = p => { const d = new Date(p.inicio + 'T12:00'); d.setDate(d.getDate() + E.datos.config.dias_prueba - 1); return d.toISOString().slice(0, 10); };
+const DIAS_SIN_CONTACTO_ARCHIVO = 30;
+function pruebaSinContacto(p) {
+  const ultimo = p.ultimo_contacto ? Date.parse(p.ultimo_contacto) : new Date(p.inicio + 'T12:00').getTime();
+  return Number.isFinite(ultimo) && Date.now() - ultimo >= DIAS_SIN_CONTACTO_ARCHIVO * 86400000;
+}
+function pruebaArchivada(p) {
+  if (p.archivada_manual) return true;
+  if (p.licencia_vigente || diasHasta(fin(p)) < 0) return true;
+  return pruebaSinContacto(p);
+}
+function vistaPruebas() {
+  const l = E.datos.pruebas;
+  const bl = E.datos.pruebas_bloqueadas || [];
+  const max = E.datos.config.pruebas_por_ip;
+  const archivadas = l.filter(pruebaArchivada);
+  let mostrarArchivadas = false;
+  const render = () => {
+    const visibles = l.filter(p => pruebaArchivada(p) === mostrarArchivadas);
+    const sosp = visibles.filter(p => p.sospechosa).length;
+    $('#contenido').innerHTML = `<div class="det" style="margin-bottom:10px">Cada PC puede probar MiPosFood gratis ${E.datos.config.dias_prueba} días una sola vez (reinstalar no la reinicia).
+        ${max ? `Además, desde una misma conexión a internet se permiten <b>${max} pruebas nuevas cada 30 días</b>; las demás se rechazan y aparecen abajo.` : 'Sin límite de pruebas por conexión.'}</div>
+      <div class="barra"><button class="btn ${mostrarArchivadas ? '' : 'primario'}" id="b-pruebas-vigentes">Vigentes (${l.length - archivadas.length})</button>
+        <button class="btn ${mostrarArchivadas ? 'primario' : ''}" id="b-pruebas-archivadas">Archivadas (${archivadas.length})</button>
+        <span class="det">Se archivan al activar una licencia, vencer o tras ${DIAS_SIN_CONTACTO_ARCHIVO} días sin contacto; no se borran. La suspensión se aplica al próximo contacto de MiPosFood.</span></div>
+      ${sosp ? `<div class="aviso" style="margin-bottom:10px"><b>${sosp} prueba${sosp === 1 ? '' : 's'} sospechosa${sosp === 1 ? '' : 's'}</b>: varias pruebas desde la misma conexión a internet. Puede ser alguien sacando pruebas en distintos PCs (o un local con varios computadores probando).</div>` : ''}
+      ${visibles.length ? `<div class="tabla-wrap"><table><thead><tr><th>PC</th><th>Código de equipo</th><th>Conexión (IP)</th><th>Empezó</th><th>Estado</th><th>Último contacto</th><th></th></tr></thead><tbody>
+      ${visibles.map(p => { const n = diasHasta(fin(p)); const sinContacto = pruebaSinContacto(p); return `<tr${p.sospechosa ? ' class="fila-sospechosa"' : ''}><td><b>${esc(p.nombre_pc || '—')}</b></td><td><code>${esc(p.equipo)}</code></td>
+        <td>${p.ip ? `<code>${esc(p.ip)}</code>` : '—'}${p.sospechosa ? `<br><span class="badge rojo" title="Pruebas desde esta conexión: ${p.misma_ip}. Intentos bloqueados: ${p.bloqueos_ip}">Sospechosa · ${p.misma_ip} prueba${p.misma_ip === 1 ? '' : 's'}${p.bloqueos_ip ? ` + ${p.bloqueos_ip} bloqueada${p.bloqueos_ip === 1 ? '' : 's'}` : ''}</span>` : ''}</td>
+        <td>${fecha(p.inicio)}</td>
+        <td>${p.licencia_vigente ? `<span class="badge verde">Convertida a licencia · ${esc(p.licencia_vigente.cliente)}</span>` : p.estado === 'bloqueada' ? '<span class="badge rojo">Suspendida</span>' : n < 0 ? '<span class="badge">Demo vencida</span>' : sinContacto ? '<span class="badge amarillo">Sin contacto 30+ días</span>' : `<span class="badge azul">quedan ${n + 1} días</span>`}</td><td>${hace(p.ultimo_contacto)}</td>
+        <td><div class="acciones"><button class="btn chico" data-editar-prueba="${esc(p.equipo)}">Editar</button>
+          <button class="btn chico" data-archivar-prueba="${esc(p.equipo)}">${p.archivada_manual ? 'Restaurar' : 'Archivar'}</button>
+          ${p.licencia_vigente ? '' : `<button class="btn chico ${p.estado === 'bloqueada' ? '' : 'peligro'}" data-estado="${p.estado === 'bloqueada' ? 'activa' : 'bloqueada'}">${p.estado === 'bloqueada' ? 'Reactivar' : 'Suspender'}</button>
+          <button class="btn chico" data-otra="${esc(p.equipo)}">Reiniciar demo</button>`}
+          <button class="btn chico peligro" data-eliminar-prueba="${esc(p.equipo)}">Eliminar</button></div></td></tr>`; }).join('')}</tbody></table></div>`
+      : `<div class="vacio">${l.length ? (mostrarArchivadas ? 'No hay pruebas archivadas.' : 'No hay pruebas vigentes.') : 'Nadie ha pedido la prueba gratis todavía.'}</div>`}
+      ${bl.length ? `<div class="barra" style="margin:18px 0 8px"><h3 style="margin:0">Intentos bloqueados (últimos 60 días)</h3>
+        <button class="btn chico peligro" id="borrar-intentos">Borrar últimos 60 días</button></div>
+        <div class="tabla-wrap"><table><thead><tr><th>Fecha</th><th>PC</th><th>Código de equipo</th><th>Conexión (IP)</th><th></th></tr></thead><tbody>
+        ${bl.map(x => `<tr class="fila-sospechosa"><td>${fechaHora(x.fecha)}</td><td><b>${esc(x.nombre_pc || '—')}</b></td><td><code>${esc(x.equipo)}</code></td><td><code>${esc(x.ip)}</code></td><td><button class="btn chico peligro" data-borrar-intento="${x.id}">Eliminar</button></td></tr>`).join('')}
+        </tbody></table></div>` : ''}`;
+    $('#b-pruebas-vigentes').addEventListener('click', () => { mostrarArchivadas = false; render(); });
+    $('#b-pruebas-archivadas').addEventListener('click', () => { mostrarArchivadas = true; render(); });
+    const borrarIntentos = $('#borrar-intentos');
+    if (borrarIntentos) borrarIntentos.addEventListener('click', async () => {
+      if (!confirm('¿Borrar todos los intentos bloqueados de los últimos 60 días? Las pruebas registradas no se borrarán.')) return;
+      borrarIntentos.disabled = true;
+      try { const r = await api('pruebas-bloqueadas', { method: 'DELETE' }); toast(`${r.eliminados} intentos bloqueados eliminados`); await cargar(); }
+      catch (e) { toast(e.message, 'error'); borrarIntentos.disabled = false; }
+    });
+    $$('[data-borrar-intento]').forEach(b => b.addEventListener('click', async () => {
+      if (!confirm('¿Eliminar este intento bloqueado? No se borrará ninguna prueba ni licencia.')) return;
+      b.disabled = true;
+      try { await api(`pruebas-bloqueadas/${b.dataset.borrarIntento}`, { method: 'DELETE' }); toast('Intento eliminado'); await cargar(); }
+      catch (e) { toast(e.message, 'error'); b.disabled = false; }
+    }));
+    $$('[data-estado]').forEach(b => b.addEventListener('click', async () => {
+      const equipo = b.closest('tr').querySelector('td code').textContent;
+      const suspender = b.dataset.estado === 'bloqueada';
+      if (!confirm(suspender ? '¿Suspender esta demo? Se revocará cuando MiPosFood vuelva a conectarse al servidor.' : '¿Reactivar esta demo? Mantendrá su fecha de vencimiento actual.')) return;
+      b.disabled = true;
+      try {
+        await api(`pruebas/${encodeURIComponent(equipo)}/estado`, { method: 'POST', body: { estado: b.dataset.estado } });
+        toast(suspender ? 'Demo suspendida. El cambio se aplica al próximo contacto.' : 'Demo reactivada'); await cargar();
+      } catch (e) { toast(e.message, 'error'); b.disabled = false; }
+    }));
+    $$('[data-otra]').forEach(b => b.addEventListener('click', async () => {
+      if (!confirm('¿Dar a este PC otra prueba gratis, desde hoy? (No cuenta para el límite por conexión)')) return;
+      try { await api('pruebas/' + encodeURIComponent(b.dataset.otra), { method: 'DELETE' }); toast('Demo reiniciada desde hoy. MiPosFood debe volver a conectarse para renovarla.'); await cargar(); }
+      catch (e) { toast(e.message, 'error'); }
+    }));
+    $$('[data-eliminar-prueba]').forEach(b => b.addEventListener('click', async () => {
+      if (!confirm('¿Eliminar definitivamente esta demo? No se borrará ninguna licencia; el PC podrá solicitar otra prueba según el límite por conexión.')) return;
+      b.disabled = true;
+      try { await api(`pruebas/${encodeURIComponent(b.dataset.eliminarPrueba)}/eliminar`, { method: 'DELETE' }); toast('Demo eliminada'); await cargar(); }
+      catch (e) { toast(e.message, 'error'); b.disabled = false; }
+    }));
+    $$('[data-editar-prueba]').forEach(b => b.addEventListener('click', () => formPrueba(l.find(p => p.equipo === b.dataset.editarPrueba))));
+    $$('[data-archivar-prueba]').forEach(b => b.addEventListener('click', async () => {
+      const p = l.find(x => x.equipo === b.dataset.archivarPrueba);
+      const archivar = !p.archivada_manual;
+      b.disabled = true;
+      try {
+        await api(`pruebas/${encodeURIComponent(p.equipo)}/${archivar ? 'archivar' : 'restaurar'}`, { method: 'POST' });
+        toast(archivar ? 'Prueba archivada' : 'Prueba restaurada');
+        await cargar();
+      } catch (e) { toast(e.message, 'error'); b.disabled = false; }
+    }));
+  };
+  render();
+}
+
+function formPrueba(p) {
+  if (!p) return;
+  const m = modal(`<form id="f-prueba"><h2>Editar prueba · ${esc(p.nombre_pc || p.equipo)}</h2>
+    <div class="grid2" style="margin-top:12px">
+      <label class="full">Nombre del PC<input name="nombre_pc" value="${esc(p.nombre_pc || '')}" maxlength="80" autofocus></label>
+      <label>Empezó<input name="inicio" type="date" value="${esc(p.inicio || '')}" required></label>
+    </div>
+    <div class="det" style="margin:10px 0">Cambiar la fecha de inicio mueve el vencimiento de la demo. No modifica ninguna licencia.</div>
+    <div class="acciones" style="justify-content:flex-end"><button type="button" class="btn" data-cerrar>Cancelar</button><button class="btn primario">Guardar</button></div></form>`);
+  $('#f-prueba', m.el).addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = e.target;
+    try {
+      await api('pruebas/' + encodeURIComponent(p.equipo), { method: 'PUT', body: { nombre_pc: f.nombre_pc.value, inicio: f.inicio.value } });
+      m.cerrar(); toast('Prueba actualizada'); await cargar();
+    } catch (err) { toast(err.message, 'error'); }
+  });
+}
+
+function vistaCodigo() {
+  $('#contenido').innerHTML = `<div class="tarjeta" style="max-width:620px">
+    <h3 style="margin:0">Código de activación para un PC sin internet</h3>
+    <div class="det">El cliente te envía el “Código de este equipo” que aparece en MiPosFood (en “¿Este PC no tiene internet?”). Este código no se renueva solo.</div>
+    <form id="f-cod" class="grid2">
+      <label class="full">Código del equipo<input name="equipo" placeholder="ABCD-EFGH-JKLM-NPQR" required></label>
+      <label class="full">Cliente<input name="cliente" required></label>
+      <label>Cajas<input name="cajas" type="number" min="1" value="1"></label>
+      <label>Vence (vacío = nunca)<input name="vence" type="date"></label>
+      <div class="full"><button class="btn primario">Generar código</button></div>
+    </form><div id="cod-res"></div></div>`;
+  $('#f-cod').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = e.target;
+    try {
+      const r = await api('codigo', { method: 'POST', body: { equipo: f.equipo.value, cliente: f.cliente.value, cajas: +f.cajas.value, vence: f.vence.value || null } });
+      $('#cod-res').innerHTML = `<div class="codigo">${esc(r.codigo)}</div><div class="acciones" style="margin-top:8px"><button class="btn" id="cod-copiar">Copiar código</button></div>`;
+      $('#cod-copiar').addEventListener('click', () => copiar(r.codigo));
+    } catch (err) { toast(err.message, 'error'); }
+  });
+}
+
+// ------------------------------------------------------------------ soporte
+const ESTADOS_SOP = { nuevo: ['rojo', 'Nuevo'], en_curso: ['amarillo', 'En curso'], resuelto: ['verde', 'Resuelto'] };
+let verArchivadosSoporte = false;
+async function vistaSoporte() {
+  const c = $('#contenido');
+  c.innerHTML = '<div class="det">Cargando…</div>';
+  let l;
+  try { l = await api(`soporte${verArchivadosSoporte ? '?archivados=1' : ''}`); } catch (e) { c.innerHTML = `<div class="aviso peligro">${esc(e.message)}</div>`; return; }
+  c.innerHTML = `<div class="barra"><div class="det" style="flex:1">Casos que tus clientes abren con el botón <b>Soporte</b> de MiPosFood. Cada uno trae su versión, licencia, impresora y últimos errores. Te llega un correo con cada caso nuevo y cada mensaje.</div>
+    <button class="btn ${verArchivadosSoporte ? 'primario' : ''}" id="b-soporte-archivo">${verArchivadosSoporte ? 'Ver vigentes' : 'Ver archivados'}</button></div>
+    ${l.length ? `<div class="tabla-wrap"><table><thead><tr><th>Caso</th><th>Cliente</th><th>Asunto</th><th>Estado</th><th>Actualizado</th><th>Acciones</th></tr></thead><tbody>
+    ${l.map(t => { const [cl, tx] = ESTADOS_SOP[t.estado] || ['', t.estado]; return `<tr class="click" data-caso="${t.id}" style="cursor:pointer">
+      <td><b>#${t.id}</b> <span class="badge ${t.tipo === 'problema' ? 'rojo' : 'azul'}">${t.tipo === 'problema' ? 'Problema' : 'Consulta'}</span></td>
+      <td><b>${esc(t.cliente || '—')}</b><div class="det">${esc(t.email || t.telefono || '')}</div></td>
+      <td>${esc(t.asunto)}${t.sin_leer_soporte ? ` <span class="burbuja">${t.sin_leer_soporte}</span>` : ''}</td>
+      <td><span class="badge ${cl}">${tx}</span></td><td style="white-space:nowrap">${fechaHora(t.actualizado)}</td>
+      <td><div class="acciones"><button class="btn chico" data-editar-caso="${t.id}">Editar</button>
+        <button class="btn chico" data-archivar-caso="${t.id}">${verArchivadosSoporte ? 'Restaurar' : 'Archivar'}</button>
+        <button class="btn chico peligro" data-eliminar-caso="${t.id}">Eliminar</button></div></td></tr>`; }).join('')}</tbody></table></div>`
+    : `<div class="vacio">${verArchivadosSoporte ? 'No hay casos archivados.' : 'No hay casos de soporte. Cuando un cliente use el botón Soporte de MiPosFood, aparecerá aquí.'}</div>`}`;
+  $$('[data-caso]').forEach(tr => tr.addEventListener('click', e => { if (!e.target.closest('button')) verCaso(+tr.dataset.caso); }));
+  $('#b-soporte-archivo').addEventListener('click', () => { verArchivadosSoporte = !verArchivadosSoporte; vistaSoporte(); });
+  $$('[data-editar-caso]').forEach(b => b.addEventListener('click', () => formCaso(l.find(t => t.id === +b.dataset.editarCaso))));
+  $$('[data-archivar-caso]').forEach(b => b.addEventListener('click', async () => {
+    b.disabled = true;
+    try {
+      await api(`soporte/${b.dataset.archivarCaso}/${verArchivadosSoporte ? 'restaurar' : 'archivar'}`, { method: 'POST' });
+      toast(verArchivadosSoporte ? 'Caso restaurado' : 'Caso archivado');
+      await vistaSoporte();
+    } catch (err) { toast(err.message, 'error'); b.disabled = false; }
+  }));
+  $$('[data-eliminar-caso]').forEach(b => b.addEventListener('click', async () => {
+    if (!confirm(`¿Eliminar definitivamente el caso #${b.dataset.eliminarCaso} y todos sus mensajes?`)) return;
+    b.disabled = true;
+    try { await api(`soporte/${b.dataset.eliminarCaso}`, { method: 'DELETE' }); toast('Caso eliminado'); await vistaSoporte(); }
+    catch (err) { toast(err.message, 'error'); b.disabled = false; }
+  }));
+}
+
+function formCaso(t) {
+  if (!t) return;
+  const m = modal(`<form id="f-caso"><h2>Editar caso #${t.id}</h2>
+    <div class="grid2" style="margin-top:12px">
+      <label class="full">Cliente<input name="cliente" value="${esc(t.cliente || '')}" required autofocus></label>
+      <label>Correo<input name="email" type="email" value="${esc(t.email || '')}"></label>
+      <label>Teléfono<input name="telefono" value="${esc(t.telefono || '')}"></label>
+      <label class="full">Asunto<input name="asunto" value="${esc(t.asunto || '')}" required></label>
+      <label>Tipo<select name="tipo"><option value="consulta" ${t.tipo === 'consulta' ? 'selected' : ''}>Consulta</option><option value="problema" ${t.tipo === 'problema' ? 'selected' : ''}>Problema</option></select></label>
+      <label>Estado<select name="estado"><option value="nuevo" ${t.estado === 'nuevo' ? 'selected' : ''}>Nuevo</option><option value="en_curso" ${t.estado === 'en_curso' ? 'selected' : ''}>En curso</option><option value="resuelto" ${t.estado === 'resuelto' ? 'selected' : ''}>Resuelto</option></select></label>
+    </div>
+    <div class="acciones" style="justify-content:flex-end"><button type="button" class="btn" data-cerrar>Cancelar</button><button class="btn primario">Guardar</button></div></form>`);
+  $('#f-caso', m.el).addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = e.target;
+    try {
+      await api('soporte/' + t.id, { method: 'PUT', body: { cliente: f.cliente.value, email: f.email.value, telefono: f.telefono.value, asunto: f.asunto.value, tipo: f.tipo.value, estado: f.estado.value } });
+      m.cerrar(); toast('Caso actualizado'); await vistaSoporte();
+    } catch (err) { toast(err.message, 'error'); }
+  });
+}
+
+async function verCaso(id) {
+  let t;
+  try { t = await api('soporte/' + id); } catch (e) { return toast(e.message, 'error'); }
+  let diag = {};
+  try { diag = JSON.parse(t.diagnostico || '{}'); } catch (e) { /* nada */ }
+  const nombres = { version: 'Versión', negocio: 'Negocio', rut: 'RUT', licencia: 'Licencia', licencia_panel: 'Licencia (panel)', equipo: 'Equipo',
+    windows: 'Sistema', impresora: 'Impresora', balanza: 'Balanza', cajas: 'Cajas', productos: 'Productos', usuario: 'Reporta', pantalla: 'Pantalla', boleta: 'Boleta electrónica' };
+  const m = modal(`<h2>Caso #${t.id} · ${esc(t.cliente || 'cliente')}</h2>
+    <div class="t-cab"><span class="badge ${t.tipo === 'problema' ? 'rojo' : 'azul'}">${t.tipo === 'problema' ? 'Problema' : 'Consulta'}</span>
+      <span class="det">${esc(t.email || t.telefono || 'sin correo')} · abierto ${fechaHora(t.creado)}</span>
+      </div>
+    <details><summary class="det" style="cursor:pointer">Datos del equipo (diagnóstico)</summary><div class="diag">
+      ${Object.entries(diag).filter(([k]) => k !== 'errores').map(([k, v]) => `<b>${esc(nombres[k] || k)}</b><span>${esc(typeof v === 'object' ? JSON.stringify(v) : v)}</span>`).join('')}
+      ${diag.errores ? `<pre>${esc(diag.errores)}</pre>` : ''}</div></details>
+    <div class="chat">${t.mensajes.map(x => `<div class="msg ${x.autor}">${esc(x.texto)}${x.adjunto ? `<img src="${x.adjunto}" alt="captura" data-zoom>` : ''}
+      <small>${x.autor === 'soporte' ? 'Tú' : esc(t.cliente || 'Cliente')} · ${fechaHora(x.creado)}</small></div>`).join('')}</div>
+    <form id="f-resp" style="display:grid;gap:8px"><textarea name="texto" rows="3" placeholder="Escribe tu respuesta (le llega en MiPosFood${t.email ? ' y por correo' : ''})" required></textarea>
+      <div class="acciones" style="justify-content:flex-end">
+        <button type="button" class="btn" data-cerrar>Cerrar</button>
+        ${t.estado !== 'resuelto' ? '<button type="button" class="btn" id="cs-resuelto">Marcar resuelto sin responder</button>' : ''}
+        <button class="btn" name="resolver" value="1">Responder y marcar resuelto</button>
+        <button class="btn primario">Responder</button></div></form>`);
+  m.el.classList.add('ancho');
+  const chat = $('.chat', m.el); chat.scrollTop = chat.scrollHeight;
+  $$('[data-zoom]', m.el).forEach(img => img.addEventListener('click', () => window.open(img.src, '_blank')));
+  const r = $('#cs-resuelto', m.el);
+  if (r) r.addEventListener('click', async () => { try { await api(`soporte/${id}/estado`, { method: 'POST', body: { estado: 'resuelto' } }); m.cerrar(); toast('Caso resuelto'); cargar(); } catch (e) { toast(e.message, 'error'); } });
+  const f = $('#f-resp', m.el);
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const resolver = e.submitter && e.submitter.name === 'resolver';
+    try {
+      const x = await api(`soporte/${id}/responder`, { method: 'POST', body: { texto: f.texto.value, estado: resolver ? 'resuelto' : 'en_curso' } });
+      m.cerrar(); toast(`Respuesta enviada${x.correo === 'enviado' ? ' (también por correo)' : ''}`); await cargar();
+    } catch (err) { toast(err.message, 'error'); }
+  });
+}
+
+// ------------------------------------------------------------------ ventas en línea (Mercado Pago)
+const ESTADOS_COMPRA = { aprobada: ['verde', 'Pagada'], pendiente: ['amarillo', 'Pendiente'], procesando: ['amarillo', 'Procesando'], rechazada: ['rojo', 'Rechazada'] };
+let verArchivadosVentas = false;
+function vistaVentas() {
+  const todas = E.datos.compras;
+  const l = todas.filter(c => !!c.archivada === verArchivadosVentas);
+  $('#contenido').innerHTML = `<div class="barra"><div class="det" style="flex:1">Cada pago aprobado crea o renueva la clave del cliente y le envía el correo, sin que hagas nada. “Pendiente” = abrió el pago y no lo terminó (o una transferencia en proceso). Archivar solo oculta la venta; no borra la licencia.</div>
+    <button class="btn ${verArchivadosVentas ? 'primario' : ''}" id="b-ventas-archivo">${verArchivadosVentas ? 'Ver vigentes' : `Ver archivadas (${todas.filter(c => c.archivada).length})`}</button></div>
+    ${l.length ? `<div class="tabla-wrap"><table><thead><tr><th>Fecha</th><th>Cliente</th><th>Plan</th><th>Monto</th><th>Estado</th><th>Clave</th><th>Acciones</th></tr></thead><tbody>
+    ${l.map(c => { const [cl, t] = ESTADOS_COMPRA[c.estado] || ['', c.estado]; return `<tr>
+      <td style="white-space:nowrap">${fechaHora(c.pagado || c.creado)}</td>
+      <td><b>${esc(c.nombre)}</b><div class="det">${esc(c.email)}${c.telefono ? ' · ' + esc(c.telefono) : ''}</div></td>
+      <td>${esc(c.plan_nombre)}${c.renovacion ? ' <span class="badge azul">renovación</span>' : ''}${c.equipo ? ' <span class="badge">desde MiPosFood</span>' : ''}</td>
+      <td style="white-space:nowrap">$${Number(c.precio).toLocaleString('es-CL')}</td>
+      <td><span class="badge ${cl}">${t}</span>${c.mp_detalle ? `<div class="det">${esc(c.mp_detalle)}</div>` : ''}${c.estado === 'aprobada' && c.correo && c.correo !== 'enviado' ? `<div class="det">correo: ${esc(c.correo)}</div>` : ''}</td>
+      <td>${c.clave ? `<code>${esc(c.clave)}</code>` : ''}</td>
+      <td><div class="acciones">${c.estado === 'pendiente' ? `<button class="btn chico" data-revisar="${c.id}">Revisar pago</button>` : ''}
+        <button class="btn chico" data-editar-venta="${c.id}">Editar</button>
+        <button class="btn chico" data-archivar-venta="${c.id}">${c.archivada ? 'Restaurar' : 'Archivar'}</button>
+        <button class="btn chico peligro" data-eliminar-venta="${c.id}">Eliminar</button></div></td></tr>`; }).join('')}</tbody></table></div>`
+    : `<div class="vacio">${verArchivadosVentas ? 'No hay ventas archivadas.' : 'Aún no hay ventas en línea. Cuando alguien compre desde MiPosFood o desde tu página de compra, aparecerá aquí.'}</div>`}
+    <div class="barra" style="margin-top:12px"><div class="det" style="flex:1">Recordatorios por correo: se envían solos 7 días antes, 1 día antes y al día siguiente de vencer (una vez al día, con el enlace para renovar).</div>
+      <button class="btn chico" id="rec-ahora">Revisar recordatorios ahora</button></div>
+    <div class="det" style="margin-top:10px">Página de compra para compartir: <a href="comida-comprar.html" target="_blank" rel="noopener">${location.origin}/comida-comprar.html</a>. Recuerda emitir la boleta o factura de cada venta.</div>`;
+  $('#rec-ahora').addEventListener('click', async e => {
+    e.target.disabled = true;
+    try {
+      const r = await api('recordatorios', { method: 'POST' });
+      toast(`${r.enviados} recordatorio(s) enviado(s)${r.sin_correo.length ? ' · sin correo: ' + r.sin_correo.join(', ') : ''}`);
+    } catch (err) { toast(err.message, 'error'); }
+    e.target.disabled = false;
+  });
+  $('#b-ventas-archivo').addEventListener('click', () => { verArchivadosVentas = !verArchivadosVentas; vistaVentas(); });
+  $$('[data-revisar]').forEach(b => b.addEventListener('click', async () => {
+    b.disabled = true;
+    try { const r = await api(`compras/${b.dataset.revisar}/revisar`, { method: 'POST' }); toast(r.estado === 'aprobada' ? 'Pago confirmado: licencia entregada' : 'Mercado Pago aún no lo muestra pagado'); await cargar(); }
+    catch (e) { toast(e.message, 'error'); b.disabled = false; }
+  }));
+  $$('[data-editar-venta]').forEach(b => b.addEventListener('click', () => formVenta(todas.find(c => c.id === +b.dataset.editarVenta))));
+  $$('[data-archivar-venta]').forEach(b => b.addEventListener('click', async () => {
+    const c = todas.find(x => x.id === +b.dataset.archivarVenta);
+    b.disabled = true;
+    try {
+      await api(`compras/${c.id}/${c.archivada ? 'restaurar' : 'archivar'}`, { method: 'POST' });
+      toast(c.archivada ? 'Venta restaurada' : 'Venta archivada');
+      await cargar();
+    } catch (e) { toast(e.message, 'error'); b.disabled = false; }
+  }));
+  $$('[data-eliminar-venta]').forEach(b => b.addEventListener('click', async () => {
+    if (!confirm('¿Eliminar esta venta del listado? La clave de licencia no se borra.')) return;
+    b.disabled = true;
+    try { await api('compras/' + b.dataset.eliminarVenta, { method: 'DELETE' }); toast('Venta eliminada'); await cargar(); }
+    catch (e) { toast(e.message, 'error'); b.disabled = false; }
+  }));
+}
+
+function formVenta(c) {
+  if (!c) return;
+  const m = modal(`<form id="f-venta"><h2>Editar venta</h2>
+    <div class="grid2" style="margin-top:12px">
+      <label class="full">Cliente<input name="nombre" value="${esc(c.nombre || '')}" required autofocus></label>
+      <label>Correo<input name="email" type="email" value="${esc(c.email || '')}"></label>
+      <label>Teléfono<input name="telefono" value="${esc(c.telefono || '')}"></label>
+    </div>
+    <div class="det" style="margin:10px 0">Solo se corrigen los datos de contacto. El monto, el plan y la licencia no cambian.</div>
+    <div class="acciones" style="justify-content:flex-end"><button type="button" class="btn" data-cerrar>Cancelar</button><button class="btn primario">Guardar</button></div></form>`);
+  $('#f-venta', m.el).addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = e.target;
+    try {
+      await api('compras/' + c.id, { method: 'PUT', body: { nombre: f.nombre.value, email: f.email.value, telefono: f.telefono.value } });
+      m.cerrar(); toast('Venta actualizada'); await cargar();
+    } catch (err) { toast(err.message, 'error'); }
+  });
+}
+
+function vistaPlanes() {
+  const l = E.datos.planes;
+  const totalIva = n => Math.round(Math.round(Number(n) || 0) * 119 / 100);
+  const pesos = n => `$${Number(n).toLocaleString('es-CL')}`;
+  $('#contenido').innerHTML = `<div class="barra"><div class="det" style="flex:1">El precio que guardas es neto. La página de compra y Mercado Pago cobran ese neto más IVA 19%.</div>
+      <button class="btn primario" id="pl-nuevo">+ Nuevo plan</button></div>
+    ${l.length ? `<div class="tabla-wrap"><table><thead><tr><th>Plan</th><th>Neto</th><th>Cliente paga</th><th>Duración</th><th>Cajas</th><th>Estado</th><th></th></tr></thead><tbody>
+    ${l.map(p => `<tr><td><b>${esc(p.nombre)}</b>${p.destacado ? ' <span class="badge amarillo">destacado</span>' : ''}${p.descripcion ? `<div class="det">${esc(p.descripcion)}</div>` : ''}</td>
+      <td>${pesos(p.precio)}</td><td><b>${pesos(totalIva(p.precio))}</b><div class="det">IVA 19% incluido</div></td><td>${p.meses === 0 ? 'Perpetua · pago único' : `${p.meses} mes${p.meses === 1 ? '' : 'es'}`}</td><td>${p.cajas}</td>
+      <td>${p.activo ? '<span class="badge verde">a la venta</span>' : '<span class="badge">pausado</span>'}</td>
+      <td class="acciones"><button class="btn chico" data-editar-plan="${p.id}">Editar</button><button class="btn chico peligro" data-borrar-plan="${p.id}">Eliminar</button></td></tr>`).join('')}</tbody></table></div>`
+    : `<div class="vacio">Aún no hay planes. Crea por ejemplo “Mensual” (1 mes), “Semestral” (6 meses) y “Anual” (12 meses).
+        <div style="margin-top:10px"><button class="btn" id="pl-ejemplo">Crear 3 planes de ejemplo</button></div></div>`}`;
+  $('#pl-nuevo').addEventListener('click', () => formPlan());
+  const ej = $('#pl-ejemplo');
+  if (ej) ej.addEventListener('click', async () => {
+    ej.disabled = true;
+    try {
+      for (const p of [{ nombre: 'Mensual', meses: 1, cajas: 1, precio: 9990, orden: 1 }, { nombre: 'Semestral', meses: 6, cajas: 1, precio: 49990, orden: 2 },
+        { nombre: 'Anual', meses: 12, cajas: 1, precio: 89990, orden: 3, destacado: true }]) await api('planes', { method: 'POST', body: p });
+      toast('Planes de ejemplo creados: ajusta los precios'); await cargar();
+    } catch (e) { toast(e.message, 'error'); ej.disabled = false; }
+  });
+  $$('[data-editar-plan]').forEach(b => b.addEventListener('click', () => formPlan(l.find(p => p.id === +b.dataset.editarPlan))));
+  $$('[data-borrar-plan]').forEach(b => b.addEventListener('click', async () => {
+    const p = l.find(x => x.id === +b.dataset.borrarPlan);
+    if (!confirm(`¿Eliminar el plan “${p.nombre}”? Las ventas ya hechas no cambian. Para dejar de venderlo sin borrarlo, mejor edítalo y desmarca “A la venta”.`)) return;
+    try { await api('planes/' + p.id, { method: 'DELETE' }); toast('Plan eliminado'); await cargar(); } catch (e) { toast(e.message, 'error'); }
+  }));
+}
+
+function formPlan(p) {
+  const m = modal(`<form id="f-plan"><h2>${p ? 'Editar plan' : 'Nuevo plan'}</h2>
+    <div class="grid2" style="margin-top:12px">
+      <label class="full">Nombre (lo ve el cliente)<input name="nombre" value="${esc(p?.nombre || '')}" required autofocus placeholder="Ej: Anual"></label>
+      <label>Precio neto, sin IVA<input name="precio" type="number" min="100" step="1" value="${p?.precio || ''}" required></label>
+      <label id="pl-meses-label">Duración (meses)<input name="meses" type="number" min="1" max="120" value="${p?.meses || 12}" required></label>
+      <label class="check full"><input type="checkbox" id="pl-perpetuo" ${p?.meses === 0 ? 'checked' : ''}> Licencia perpetua · pago único, sin vencimiento</label>
+      <label>Cajas incluidas<input name="cajas" type="number" min="1" max="50" value="${p?.cajas || 1}" required></label>
+      <label>Orden en la página<input name="orden" type="number" value="${p?.orden || 0}"></label>
+      <label class="full">Detalle (opcional)<input name="descripcion" value="${esc(p?.descripcion || '')}" placeholder="Ej: Ideal para empezar"></label>
+      <label class="check"><input type="checkbox" name="destacado" ${p?.destacado ? 'checked' : ''}> Destacarlo (“Más conveniente”)</label>
+      <label class="check"><input type="checkbox" name="activo" ${!p || p.activo ? 'checked' : ''}> A la venta</label>
+    </div>
+    <div class="det" id="pl-iva" style="margin:10px 0"></div>
+    <div class="det" id="pl-ayuda" style="margin:10px 0">Al renovar, el cliente queda con las cajas de este plan y los meses se suman desde su fecha de vencimiento.</div>
+    <div class="acciones" style="justify-content:flex-end"><button type="button" class="btn" data-cerrar>Cancelar</button><button class="btn primario">Guardar</button></div></form>`);
+  const f = $('#f-plan', m.el);
+  const perpetuo = $('#pl-perpetuo', m.el);
+  const actualizarDuracion = () => {
+    $('#pl-meses-label', m.el).classList.toggle('oculto', perpetuo.checked);
+    $('#pl-ayuda', m.el).textContent = perpetuo.checked
+      ? 'El cliente paga una vez. La licencia queda activa sin fecha de vencimiento.'
+      : 'Al renovar, el cliente queda con las cajas de este plan y los meses se suman desde su fecha de vencimiento.';
+  };
+  const mostrarIva = () => {
+    const neto = Math.round(Number(f.precio.value) || 0);
+    const total = Math.round(neto * 119 / 100);
+    $('#pl-iva', m.el).textContent = neto >= 100
+      ? `El cliente paga ${total.toLocaleString('es-CL', { style: 'currency', currency: 'CLP', maximumFractionDigits: 0 })}. El IVA de 19% ya va dentro de ese total.`
+      : 'Escribe el neto. Al cobrar se suma IVA 19%.';
+  };
+  f.precio.addEventListener('input', mostrarIva);
+  perpetuo.addEventListener('change', actualizarDuracion);
+  actualizarDuracion();
+  mostrarIva();
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const body = { nombre: f.nombre.value, precio: +f.precio.value, meses: perpetuo.checked ? 0 : +f.meses.value, cajas: +f.cajas.value, orden: +f.orden.value,
+                   descripcion: f.descripcion.value, destacado: f.destacado.checked, activo: f.activo.checked };
+    try { await api(p ? 'planes/' + p.id : 'planes', { method: p ? 'PUT' : 'POST', body }); m.cerrar(); toast('Plan guardado'); await cargar(); }
+    catch (err) { toast(err.message, 'error'); }
+  });
+}
+
+const NOMBRES_EVENTO = { activar: 'Activación', emitir: 'Clave creada', editar: 'Clave modificada', suspender: 'Clave suspendida', borrar: 'Clave eliminada', liberar: 'PC liberado', clave_suspendida: 'Clave suspendida', clave_archivada: 'Cliente archivado', clave_restaurada: 'Cliente restaurado', respaldo_pedido: 'Respaldo pedido', activacion: 'Activación', activacion_rechazada: 'Activación rechazada', prueba: 'Prueba iniciada', clave_creada: 'Clave creada',
+  clave_editada: 'Clave modificada', soporte: 'Caso de soporte', recordatorio: 'Recordatorio enviado', compra_pagada: 'Venta en línea', renovacion_pagada: 'Renovación pagada', plan: 'Plan', clave_eliminada: 'Clave eliminada', pc_liberado: 'PC liberado', prueba_reiniciada: 'Prueba reiniciada', prueba_eliminada: 'Prueba eliminada', prueba_suspendida: 'Prueba suspendida', prueba_reactivada: 'Prueba reactivada', prueba_bloqueada: 'Prueba rechazada (límite por conexión)', codigo_sin_internet: 'Código sin internet' };
+async function vistaHistorial() {
+  const c = $('#contenido');
+  c.innerHTML = '<div class="det">Cargando…</div>';
+  try {
+    const l = await api('eventos');
+    c.innerHTML = l.length ? `<div class="tabla-wrap"><table><thead><tr><th>Fecha</th><th>Qué pasó</th><th>Cliente</th><th>Detalle</th></tr></thead><tbody>
+      ${l.map(ev => `<tr><td style="white-space:nowrap">${fechaHora(ev.fecha)}</td><td><span class="badge ${/rechazada/.test(ev.tipo) ? 'rojo' : ev.tipo === 'activacion' ? 'verde' : ''}">${esc(NOMBRES_EVENTO[ev.tipo] || ev.tipo)}</span></td>
+        <td>${esc(ev.cliente || '')}</td><td>${esc(ev.detalle)}${ev.equipo ? ` <code class="det">${esc(ev.equipo)}</code>` : ''}</td></tr>`).join('')}</tbody></table></div>`
+      : '<div class="vacio">Sin movimientos todavía.</div>';
+  } catch (e) { c.innerHTML = `<div class="aviso peligro">${esc(e.message)}</div>`; }
+}
+
+E.token = leerToken();
+if (E.token) cargar().catch(e => pintarLogin(e.message)); else pintarLogin();
 </script>
 </body>
 </html>

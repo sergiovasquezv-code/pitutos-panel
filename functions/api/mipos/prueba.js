@@ -1,5 +1,5 @@
 // POST /api/mipos/prueba  {equipo, nombre_pc, version}  -> {licencia}
-// Prueba gratis (MIPOS_DIAS_PRUEBA días, 15 por defecto). Se recuerda por computador: reinstalar no la reinicia.
+// Prueba gratis (MIPOS_DIAS_PRUEBA días, 30 por defecto). Se recuerda por computador: reinstalar no la reinicia.
 import { anotar, asegurarTablas, base, diasPrueba, error, fechaCL, firmarLicencia, hoy, json, leerCuerpo, licenciaDePrueba,
   normalizarEquipo, pruebasPorConexion, sumarDias, texto, ahora } from '../../../mipos-lib/licencias.js';
 

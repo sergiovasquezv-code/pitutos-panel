@@ -1,134 +1,235 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Comprar Comida</title>
+<title>Comprar MiPosFood</title>
+<meta name="description" content="Compra o renueva tu licencia de MiPosFood, el punto de venta para restaurantes y comida.">
 <style>
-  :root { color-scheme: light; --tinta:#2a2118; --papel:#f6f1e8; --tierra:#8c4a2f; --linea:#e4d8c8; }
-  * { box-sizing: border-box; }
-  body { margin: 0; font: 16px/1.45 "Segoe UI", sans-serif; color: var(--tinta); background: var(--papel); }
-  main { width: min(880px, calc(100% - 28px)); margin: 0 auto; padding: 28px 0 48px; }
-  h1 { margin: 0 0 6px; }
-  .suave { color: #6d6256; }
-  .planes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 18px 0; }
-  .plan { text-align: left; border: 2px solid var(--linea); background: #fffdf8; border-radius: 16px; padding: 14px; cursor: pointer; }
-  .plan.elegido { border-color: var(--tierra); }
-  .precio { font-size: 1.6rem; font-weight: 700; }
-  form { display: grid; gap: 10px; background: #fffdf8; border: 1px solid var(--linea); border-radius: 16px; padding: 16px; }
-  label { display: grid; gap: 4px; }
-  input { font: inherit; padding: 10px; border: 1px solid var(--linea); border-radius: 10px; }
-  button.pagar { font: inherit; background: var(--tierra); color: #fff; border: 0; border-radius: 999px; padding: 12px 16px; cursor: pointer; }
-  .aviso { background: #fff4e8; border-radius: 12px; padding: 10px 12px; }
-  .aviso.mal { background: #f3d6d2; }
-  .clave { font-family: Consolas, monospace; font-size: 1.3rem; letter-spacing: 1px; }
+:root {
+  --bg: #f6f1e8; --panel: #fff; --panel-2: #fff7ed; --texto: #2a2118; --suave: #6d6256; --borde: #e4d8c8;
+  --acento: #ea580c; --acento-claro: #ffedd5; --tinta: #2a2118; --etiqueta: #fdba74; --etiqueta-osc: #ea580c;
+  --ok: #0a8f62; --ok-claro: #dff5ec; --peligro: #d42a3c; --peligro-claro: #fde5e8; --aviso: #b26b00; --aviso-claro: #fff1d6;
+  --sombra: 0 1px 2px rgba(42, 33, 24, .06), 0 10px 30px rgba(42, 33, 24, .08); color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--texto); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--acento); }
+.hero { background: linear-gradient(160deg, #9a3412, #7c2d12 60%, #431407); color: #fff; padding: 0 16px 70px; position: relative; overflow: hidden; }
+.toldo { height: 14px; margin: 0 -16px 26px; background:
+  radial-gradient(circle at 50% 0, var(--etiqueta) 0 9px, transparent 9.6px) -9px 14px / 36px 12px repeat-x,
+  repeating-linear-gradient(90deg, var(--etiqueta) 0 18px, #fff7ed 18px 36px) 0 0 / 100% 14px no-repeat; }
+.hero-in { max-width: 1040px; margin: 0 auto; }
+.marca { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.3rem; }
+.marca small { display: block; font-weight: 500; font-size: .8rem; opacity: .75; }
+.hero h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.1; margin: 26px 0 8px; letter-spacing: -.02em; }
+.hero p { margin: 0; opacity: .85; max-width: 640px; }
+main { max-width: 1040px; margin: -46px auto 0; padding: 0 16px 60px; position: relative; }
+.caja { background: var(--panel); border: 1px solid var(--borde); border-radius: 20px; box-shadow: var(--sombra); padding: 22px; }
+.aviso { padding: 12px 16px; border-radius: 14px; background: var(--acento-claro); margin-bottom: 16px; font-size: .95rem; }
+.aviso.amarillo { background: var(--aviso-claro); color: var(--aviso); }
+.aviso.rojo { background: var(--peligro-claro); color: var(--peligro); }
+.planes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 22px; }
+.plan { position: relative; text-align: left; cursor: pointer; border: 2px solid var(--borde); background: var(--panel); border-radius: 18px; padding: 18px; display: grid; gap: 6px; font: inherit; color: inherit; transition: border-color .15s, transform .12s, box-shadow .15s; }
+.plan:hover { transform: translateY(-2px); box-shadow: var(--sombra); }
+.plan.elegido { border-color: var(--acento); box-shadow: 0 0 0 4px color-mix(in srgb, var(--acento) 18%, transparent); }
+.plan h3 { margin: 0; font-size: 1.1rem; }
+.plan .precio { font-size: 2rem; font-weight: 900; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.plan .neto { color: var(--suave); font-size: .85rem; font-weight: 500; }
+.plan .periodo { color: var(--suave); font-size: .9rem; }
+.plan ul { margin: 6px 0 0; padding-left: 18px; color: var(--suave); font-size: .9rem; }
+.plan .cinta { position: absolute; top: -11px; right: 14px; background: var(--etiqueta); color: var(--tinta); font-weight: 800; font-size: .75rem; padding: 3px 10px; border-radius: 999px; }
+form { display: grid; gap: 14px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+label { display: grid; gap: 5px; font-weight: 650; font-size: .9rem; color: var(--suave); }
+input { font: inherit; color: inherit; width: 100%; padding: 11px 13px; border: 1px solid var(--borde); border-radius: 12px; background: var(--panel); }
+input:focus { outline: 2px solid color-mix(in srgb, var(--acento) 45%, transparent); border-color: var(--acento); }
+.fono { display: flex; border: 1px solid var(--borde); border-radius: 12px; background: var(--panel); overflow: hidden; }
+.fono:focus-within { outline: 2px solid color-mix(in srgb, var(--acento) 45%, transparent); border-color: var(--acento); }
+.fono span { display: grid; place-items: center; padding: 0 4px 0 13px; color: var(--texto); font-weight: 700; background: var(--panel-2); }
+.fono input { border: 0; border-radius: 0; outline: none !important; }
+.pagar { border: 0; border-radius: 14px; padding: 15px 20px; font: inherit; font-weight: 800; font-size: 1.1rem; cursor: pointer; color: #fff;
+  background: linear-gradient(180deg, #f97316, #c2410c); box-shadow: 0 8px 22px rgba(194, 65, 12, .3); }
+.pagar:disabled { opacity: .55; cursor: default; box-shadow: none; }
+.seguro, .incluye { display: flex; gap: 8px; align-items: center; justify-content: center; color: var(--suave); font-size: .85rem; }
+.incluye { margin-top: -6px; }
+.pasos { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 22px; }
+.paso { background: var(--panel-2); border-radius: 14px; padding: 14px; font-size: .92rem; }
+.paso b { display: block; color: var(--acento); font-size: 1.4rem; }
+.resultado { text-align: center; display: grid; gap: 12px; justify-items: center; padding: 10px 0; }
+.resultado h2 { margin: 0; }
+.clave { font-family: Consolas, "SFMono-Regular", monospace; font-size: clamp(1.2rem, 4vw, 1.8rem); letter-spacing: .06em; padding: 14px 18px; border: 2px dashed var(--etiqueta-osc); border-radius: 14px; background: color-mix(in srgb, var(--etiqueta) 22%, var(--panel)); word-break: break-all; }
+.btn { border: 1px solid var(--borde); background: var(--panel); border-radius: 12px; padding: 9px 16px; font: inherit; font-weight: 700; cursor: pointer; color: inherit; text-decoration: none; display: inline-block; }
+.anillo { width: 48px; height: 48px; border-radius: 50%; border: 5px solid var(--acento-claro); border-top-color: var(--acento); animation: girar 1s linear infinite; }
+@keyframes girar { to { transform: rotate(360deg); } }
+.ok-icono { width: 64px; height: 64px; border-radius: 50%; background: var(--ok-claro); color: var(--ok); display: grid; place-items: center; font-size: 2rem; font-weight: 900; }
+.det { color: var(--suave); font-size: .9rem; }
+.oculto { display: none !important; }
+.contacto-web { max-width: 640px; margin: 0 auto; padding: 0 16px 34px; }
+.contacto-web h2 { margin: 0 0 4px; font-size: 1.2rem; }
+.contacto-web > p { margin: 0 0 14px; color: var(--suave); font-size: .9rem; }
+.contacto-web form { background: var(--panel); border: 1px solid var(--borde); border-radius: 14px; padding: 16px; }
+.contacto-web textarea { font: inherit; color: inherit; width: 100%; min-height: 100px; resize: vertical; padding: 11px 13px; border: 1px solid var(--borde); border-radius: 12px; background: var(--panel); }
+.contacto-web textarea:focus { outline: 2px solid color-mix(in srgb, var(--acento) 45%, transparent); border-color: var(--acento); }
+.contacto-estado { min-height: 0; color: var(--ok); font-size: .9rem; }
+.contacto-estado.error { color: var(--peligro); }
+@media (max-width: 600px) { .grid2 { grid-template-columns: 1fr; } .caja { padding: 18px 16px; } }
+@media (prefers-reduced-motion: reduce) { .anillo { animation-duration: 3s; } .plan:hover { transform: none; } }
 </style>
 </head>
 <body>
-<main>
-  <h1 id="titulo">Comprar Comida</h1>
-  <p class="suave" id="bajada">Caja, mesas y cocina en tu local. El total ya incluye IVA 19%. Pagas con Mercado Pago y la clave llega a tu correo.</p>
-  <div id="contenido">Cargando planes…</div>
-</main>
+<header class="hero"><div class="toldo"></div><div class="hero-in">
+  <div class="marca"><div>MiPosFood<small>por Mis Pitutos Informáticos</small></div></div>
+  <h1 id="titulo">Tu licencia de MiPosFood</h1>
+  <p id="bajada">Mesas, cocina y cobro de tu restaurante, en un solo lugar. El total de cada plan ya incluye IVA 19%. Paga con Mercado Pago y la clave llega a tu correo.</p>
+</div></header>
+
+<main><div class="caja" id="contenido"><div class="resultado"><div class="anillo"></div><div class="det">Cargando…</div></div></div></main>
+<footer class="contacto-web" aria-labelledby="contacto-titulo">
+  <h2 id="contacto-titulo">¿Tienes una consulta?</h2>
+  <p>Déjanos tus datos y tu mensaje. Lo recibimos en el panel de soporte.</p>
+  <form id="form-contacto">
+    <div class="grid2"><label>Nombre<input name="nombre" maxlength="100" autocomplete="name" required></label>
+      <label>Correo<input name="email" type="email" maxlength="120" autocomplete="email" required></label></div>
+    <label>Mensaje<textarea name="texto" minlength="5" maxlength="4000" rows="4" required></textarea></label>
+    <div id="contacto-estado" class="contacto-estado" role="status" aria-live="polite"></div>
+    <button class="pagar" type="submit">Enviar consulta</button>
+  </form>
+</footer>
+
 <script>
+'use strict';
 const API = '/api/comida/';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clp = n => '$' + Math.round(Number(n) || 0).toLocaleString('es-CL');
+const fecha = f => f ? new Date(f + 'T12:00').toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' }) : 'sin vencimiento';
 const q = new URLSearchParams(location.search);
 const EQUIPO = q.get('equipo') || '';
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
-const clp = (n) => '$' + Number(n || 0).toLocaleString('es-CL');
+
 async function llamar(ruta, body) {
   const r = await fetch(API + ruta, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
   const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(d.error || 'No se pudo completar');
+  if (!r.ok) throw new Error(d.error || 'Error ' + r.status);
   return d;
 }
-function periodo(m) { return m === 0 ? 'Pago único, sin vencimiento' : m === 1 ? 'por 1 mes' : m === 12 ? 'por 1 año' : `por ${m} meses`; }
+function periodo(m) { return m === 0 ? 'Licencia perpetua · pago único' : m === 1 ? 'por 1 mes' : m % 12 === 0 ? `por ${m / 12} año${m === 12 ? '' : 's'}` : `por ${m} meses`; }
 
 async function pintarCompra() {
-  const c = document.getElementById('contenido');
+  const c = $('#contenido');
   let datos;
   try { datos = await llamar('planes'); }
-  catch (e) { c.innerHTML = `<div class="aviso mal">${esc(e.message)}</div>`; return; }
+  catch (e) { c.innerHTML = `<div class="aviso rojo">${esc(e.message)}</div>`; return; }
+  if (q.get('clave')) { $('#titulo').textContent = 'Renueva tu licencia'; $('#bajada').textContent = 'Elige cuánto tiempo quieres sumar. El total ya incluye IVA 19%.'; }
   if (!datos.venta_activa || !datos.planes.length) {
-    c.innerHTML = '<div class="aviso">La compra en línea no está disponible en este momento. Escríbenos a contacto@mispitutosinformaticos.cl</div>';
+    c.innerHTML = `<div class="aviso amarillo">La compra en línea no está disponible en este momento.</div>
+      <p>Escríbenos y te ayudamos al tiro: <a class="btn" href="mailto:contacto@mispitutosinformaticos.cl">contacto@mispitutosinformaticos.cl</a></p>`;
     return;
   }
   const planes = datos.planes;
-  let elegido = (planes.find((p) => p.destacado) || planes[0]).id;
+  let elegido = (planes.find(p => p.destacado) || planes[0]).id;
+  const mensual = planes.filter(p => p.meses === 1).map(p => p.neto / p.equipos)[0];
   c.innerHTML = `
-    ${EQUIPO ? '<div class="aviso">Estás comprando desde Comida: al pagar, este computador se activa solo. Igual te enviamos la clave por correo.</div>' : ''}
-    <div class="planes">${planes.map((p) => `<button type="button" class="plan" data-id="${p.id}">
-      <h2>${esc(p.nombre)}</h2>
-      <div class="precio">${clp(p.total)}</div>
-      <div class="suave">${clp(p.neto)} + IVA 19%</div>
-      <div>${periodo(p.meses)}</div>
-      <div>${p.equipos} equipos</div>
-    </button>`).join('')}</div>
+    ${EQUIPO ? '<div class="aviso">Estás comprando desde MiPosFood: <b>al pagar, tu computador se activa solo</b>. Igual te enviamos la clave por correo.</div>' : ''}
+    <div class="planes" id="planes">${planes.map(p => {
+      const porMes = p.meses > 1 ? Math.round(p.neto / p.meses) : null;
+      const ahorro = porMes && mensual && p.equipos === 1 ? Math.round((1 - porMes / mensual) * 100) : 0;
+      return `<button type="button" class="plan" data-id="${p.id}">${p.destacado ? '<span class="cinta">Más conveniente</span>' : ''}
+        <h3>${esc(p.nombre)}</h3><div class="precio">${clp(p.total)}</div><div class="neto">${clp(p.neto)} + IVA 19%</div><div class="periodo">${periodo(p.meses)}</div>
+        ${porMes ? `<div class="neto">neto ${clp(porMes)} al mes, sin IVA${ahorro > 0 ? ` · ahorras ${ahorro}%` : ''}</div>` : ''}
+        <ul><li>${p.equipos} equipo${p.equipos === 1 ? '' : 's'} para vender a la vez</li><li>Mesas, cocina, carta y actualizaciones</li>${p.descripcion ? `<li>${esc(p.descripcion)}</li>` : ''}</ul></button>`;
+    }).join('')}</div>
     <form id="f">
-      <label>Nombre de tu negocio<input name="nombre" required placeholder="Ej: La Fuente"></label>
-      <label>Correo, ahí llega la clave<input name="email" type="email" required placeholder="tucorreo@gmail.com"></label>
-      <label>Celular<input name="telefono" inputmode="numeric" required placeholder="912345678" maxlength="14"></label>
-      ${EQUIPO ? '' : '<label>Si renuevas, tu clave actual<input name="clave" placeholder="COMIDA-XXXX-XXXX-XXXX" autocomplete="off"></label>'}
-      <div id="error" class="aviso mal" hidden></div>
+      <div class="grid2">
+        <label>Nombre de tu negocio<input name="nombre" required autocomplete="organization" placeholder="Ej: La Fuente"></label>
+        <label>Correo (ahí te llega la licencia)<input name="email" type="email" required autocomplete="email" placeholder="tucorreo@gmail.com"></label>
+        <label>Celular / WhatsApp<div class="fono"><span>+569</span><input name="telefono" inputmode="numeric" autocomplete="tel-national" placeholder="12345678" maxlength="14" required pattern="[0-9 +]{8,14}" title="Los 8 números de tu celular, después del +569"></div></label>
+        ${EQUIPO ? '<div></div>' : `<label>¿Renuevas? Tu clave actual (opcional)<input name="clave" placeholder="COMIDA-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" value="${esc(q.get('clave') || '')}"></label>`}
+      </div>
+      <div id="error" class="aviso rojo oculto"></div>
       <button class="pagar" id="pagar" type="submit">Pagar con Mercado Pago</button>
-      <p class="suave">Pagas en Mercado Pago. No guardamos los datos de tu tarjeta.</p>
-    </form>`;
+      <div class="incluye">incluye IVA</div>
+      <div class="seguro">Pagas en Mercado Pago: tarjetas de crédito o débito, saldo o transferencia. No guardamos los datos de tu tarjeta.</div>
+    </form>
+    <div class="pasos"><div class="paso"><b>1</b>Elige el plan y paga con Mercado Pago.</div>
+      <div class="paso"><b>2</b>${EQUIPO ? 'Tu MiPosFood se activa solo en segundos.' : 'Te llega tu clave de producto por correo.'}</div>
+      <div class="paso"><b>3</b>${EQUIPO ? 'Te llega la clave por correo, para guardarla.' : 'En MiPosFood la escribes en “Clave de producto” y listo.'}</div></div>`;
+  const f = $('#f');
   const pintar = () => {
-    document.querySelectorAll('.plan').forEach((b) => b.classList.toggle('elegido', +b.dataset.id === elegido));
-    const p = planes.find((x) => x.id === elegido);
-    document.getElementById('pagar').textContent = `Pagar ${clp(p.total)} con Mercado Pago`;
+    document.querySelectorAll('.plan').forEach(b => b.classList.toggle('elegido', +b.dataset.id === elegido));
+    const p = planes.find(x => x.id === elegido);
+    $('#pagar').textContent = `Pagar ${clp(p.total)} con Mercado Pago`;
   };
-  document.querySelectorAll('.plan').forEach((b) => b.onclick = () => { elegido = +b.dataset.id; pintar(); });
+  document.querySelectorAll('.plan').forEach(b => b.addEventListener('click', () => { elegido = +b.dataset.id; pintar(); }));
   pintar();
-  document.getElementById('f').onsubmit = async (ev) => {
-    ev.preventDefault();
-    const f = ev.target;
-    const err = document.getElementById('error');
-    const btn = document.getElementById('pagar');
-    err.hidden = true;
-    btn.disabled = true;
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const err = $('#error'); err.classList.add('oculto');
+    const btn = $('#pagar'); btn.disabled = true; const antes = btn.textContent; btn.textContent = 'Conectando con Mercado Pago…';
     try {
-      const r = await llamar('comprar', {
-        plan_id: elegido, nombre: f.nombre.value, email: f.email.value, telefono: f.telefono.value,
-        equipo: EQUIPO || undefined, clave: f.clave ? f.clave.value : undefined,
-      });
+      const mc = f.telefono.value.replace(/\D/g, '').match(/^(?:569|9)?(\d{8})$/);
+      if (!mc) throw new Error('Escribe los 8 números de tu celular (después del +569)');
+      const r = await llamar('comprar', { plan_id: elegido, nombre: f.nombre.value, email: f.email.value, telefono: '+569' + mc[1],
+        equipo: EQUIPO || undefined, clave: f.clave ? f.clave.value : undefined });
       try { sessionStorage.setItem('comida_compra', r.ref); } catch (x) { /* nada */ }
       location.href = r.pago_url;
-    } catch (e) {
-      err.textContent = e.message;
-      err.hidden = false;
-      btn.disabled = false;
+    } catch (x) {
+      err.textContent = x.message; err.classList.remove('oculto');
+      btn.disabled = false; btn.textContent = antes;
     }
+  });
+}
+
+async function pintarResultado(ref) {
+  const c = $('#contenido');
+  $('#titulo').textContent = 'Estado de tu compra';
+  $('#bajada').textContent = 'Estamos confirmando tu pago con Mercado Pago.';
+  let intentos = 0;
+  const revisar = async () => {
+    let d;
+    try { d = await llamar('compra-estado', { ref }); } catch (e) { c.innerHTML = `<div class="aviso rojo">${esc(e.message)}</div>`; return; }
+    if (d.estado === 'aprobada') {
+      $('#titulo').textContent = 'Gracias por tu compra';
+      $('#bajada').textContent = d.renovacion ? 'Tu licencia quedó renovada.' : 'Tu licencia de MiPosFood está lista.';
+      const equipos = Number(d.equipos) || 1;
+      c.innerHTML = `<div class="resultado"><div class="ok-icono">✓</div>
+        <h2>${d.renovacion ? 'Licencia renovada' : 'Esta es tu clave de producto'}</h2>
+        ${d.clave ? `<div class="clave">${esc(d.clave)}</div>` : ''}
+        <div><b>${esc(d.plan)}</b> · ${equipos} equipo${equipos === 1 ? '' : 's'} · ${d.vence ? `válida hasta el <b>${fecha(d.vence)}</b>` : '<b>perpetua · sin vencimiento</b>'}</div>
+        ${d.desde_comida ? '<div class="aviso">Compraste desde MiPosFood: <b>tu computador ya se activó solo</b> (vuelve al programa; tarda unos segundos).</div>'
+          : '<div class="aviso">Abre MiPosFood, escribe esta clave donde dice <b>“Clave de producto”</b> y presiona <b>Activar</b>.</div>'}
+        <div class="det">${d.correo === 'enviado' ? `También te la enviamos a <b>${esc(d.email)}</b>. ` : ''}Pagado ${clp(d.precio)}, IVA incluido. Guárdala: la necesitas si cambias de computador.</div>
+        ${d.clave ? '<button class="btn" id="copiar">Copiar clave</button>' : ''}</div>`;
+      const copiar = $('#copiar');
+      if (copiar) copiar.addEventListener('click', async () => { try { await navigator.clipboard.writeText(d.clave); copiar.textContent = 'Copiada'; } catch (e) { /* nada */ } });
+      return;
+    }
+    if (d.estado === 'rechazada') {
+      c.innerHTML = `<div class="resultado"><h2>El pago no se completó</h2><div class="aviso rojo">Mercado Pago rechazó el pago${d.detalle ? ` (${esc(d.detalle)})` : ''}. No se hizo ningún cargo.</div>
+        <a class="btn" href="${location.pathname}${EQUIPO ? '?equipo=' + encodeURIComponent(EQUIPO) : ''}">Intentar de nuevo</a></div>`;
+      return;
+    }
+    intentos++;
+    c.innerHTML = `<div class="resultado"><div class="anillo"></div><h2>Confirmando tu pago…</h2>
+      <div class="det">${intentos < 8 ? 'Esto toma unos segundos.' : 'Tu pago aún está pendiente. Apenas se confirme te llegará la licencia por correo; puedes cerrar esta página.'}</div></div>`;
+    setTimeout(revisar, intentos < 8 ? 2000 : 15000);
   };
+  revisar();
 }
 
-async function pintarVuelta(ref) {
-  const c = document.getElementById('contenido');
-  document.getElementById('titulo').textContent = 'Estamos confirmando el pago';
-  c.innerHTML = '<p>Mercado Pago está confirmando el pago. No cierres esta página.</p>';
-  for (let i = 0; i < 8; i++) {
-    const d = await llamar('compra-estado', { ref }).catch(() => null);
-    if (d && d.estado === 'aprobada') {
-      document.getElementById('titulo').textContent = 'Listo, tu Comida está pagado';
-      c.innerHTML = `<div class="aviso"><p>La clave quedó en <b>${esc(d.email)}</b>.</p>
-        ${d.clave ? `<p class="clave">${esc(d.clave)}</p>` : ''}
-        <p>${d.desde_comida ? 'Si pagaste desde el programa, se activa solo en ese computador.' : 'Ábrelo, escribe la clave donde dice “Clave de producto” y presiona Activar con clave.'}</p>
-        <p class="suave">Pagado ${clp(d.precio)}, IVA incluido. ${d.vence ? 'Vence el ' + esc(d.vence.split('-').reverse().join('-')) + '.' : 'Sin vencimiento.'}</p></div>`;
-      return;
-    }
-    if (d && d.estado === 'rechazada') {
-      document.getElementById('titulo').textContent = 'El pago no se completó';
-      c.innerHTML = `<div class="aviso mal">Mercado Pago no aprobó el pago. Puedes intentarlo de nuevo.</div><p><a href="comida-comprar.html${EQUIPO ? '?equipo=' + encodeURIComponent(EQUIPO) : ''}">Volver a los planes</a></p>`;
-      return;
-    }
-    await new Promise((r) => setTimeout(r, 2000));
-  }
-  c.innerHTML = '<div class="aviso">El pago sigue en revisión. Si ya se debitó, la clave llega igual al correo. También puedes recargar esta página.</div>';
-}
-
-const ref = q.get('ref') || '';
-if (ref) pintarVuelta(ref);
-else pintarCompra();
+const ref = q.get('ref') || q.get('external_reference');
+$('#form-contacto').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.currentTarget, boton = f.querySelector('button[type="submit"]'), estado = $('#contacto-estado');
+  boton.disabled = true; estado.classList.remove('error'); estado.textContent = 'Enviando…';
+  try {
+    const caso = await llamar('soporte', { accion: 'crear', tipo: 'consulta', nombre: f.nombre.value, email: f.email.value,
+      texto: f.texto.value, equipo: EQUIPO || undefined });
+    f.reset(); estado.textContent = `Consulta recibida. Número de caso: #${caso.numero}.`;
+  } catch (err) { estado.classList.add('error'); estado.textContent = err.message; }
+  finally { boton.disabled = false; }
+});
+if (ref) pintarResultado(ref); else pintarCompra();
 </script>
 </body>
 </html>

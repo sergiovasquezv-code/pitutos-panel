@@ -38,6 +38,18 @@ async function claveDe(db, d) {
   return { error: MENSAJE_CLAVE, status: 400 };
 }
 
+export async function abrirLocalPorId(db, claveId) {
+  const id = Number(claveId);
+  if (!Number.isInteger(id) || id < 1) return { error: 'Elige un local.', status: 400 };
+  const clave = await db.prepare('SELECT id, cliente, estado, vence FROM mipos_claves WHERE id=?').bind(id).first();
+  if (!clave) return { error: 'Ese local no está.', status: 404 };
+  const problema = problemaClave(clave);
+  if (problema) return { error: problema, status: 403 };
+  const vista = await armarVista(db, clave);
+  vista.token = await crearSesion(db, clave.id);
+  return { vista };
+}
+
 async function armarVista(db, clave, dia = '') {
   const fila = await db.prepare(SQL.resumen).bind(clave.id).first();
   const dias = (await db.prepare(SQL.dias).bind(clave.id, corteHistorial(hoy())).all()).results || [];

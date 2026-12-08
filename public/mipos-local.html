@@ -80,6 +80,10 @@ button.dia.activo { background: var(--acento); color: #fff; border-color: transp
 .ficha-nombre { margin: 0; overflow-wrap: anywhere; }
 .ficha-acciones { display: flex; gap: 6px; flex: 1; min-width: 0; }
 .ficha-acciones button { flex: 1 1 0; min-width: 0; }
+.locales { display: grid; gap: 10px; margin-top: 14px; }
+.local-btn { width: 100%; text-align: left; background: var(--panel); color: var(--texto); border: 1px solid var(--borde); border-radius: 16px; box-shadow: var(--sombra); padding: 14px 16px; display: grid; gap: 2px; }
+.local-btn strong { font-size: 1.05rem; }
+.local-btn span { color: var(--suave); font-weight: 600; font-size: .9rem; }
 @media (max-width: 720px) {
   .pestanas { position: sticky; top: 0; z-index: 6; background: var(--bg); margin: 0; padding: 8px 0; }
   .pestana { min-height: 40px; font-size: .72rem; padding: 8px 1px; white-space: nowrap; }
@@ -105,6 +109,26 @@ button.dia.activo { background: var(--acento); color: #fff; border-color: transp
       <button class="secundario" id="mostrar-correo" type="button">Entrar con correo</button>
     </div>
   </form>
+
+  <form id="entrada-dueno" class="tarjeta oculto">
+    <label>Clave de administrador
+      <input id="clave-dueno" type="password" autocomplete="current-password" required>
+    </label>
+    <div class="fila">
+      <button class="primario" id="entrar-dueno" type="submit">Ver locales</button>
+    </div>
+  </form>
+
+  <section id="lista-dueno" class="oculto">
+    <div class="cab">
+      <div>
+        <h2>Locales en uso</h2>
+        <p class="nota">Toca un local y ves sus movimientos. Su contraseña no se muestra: entras directo.</p>
+      </div>
+      <button class="secundario" id="salir-dueno" type="button">Salir</button>
+    </div>
+    <div class="locales" id="locales"></div>
+  </section>
 
   <form id="entrada-correo" class="tarjeta oculto">
     <label>Correo
@@ -317,8 +341,10 @@ const MEDIOS = {
   fiado: "Fiado",
 };
 const $ = (id) => document.getElementById(id);
+const modoDueno = new URLSearchParams(location.search).get("dueno") === "1";
 let claveGuardada = "";
 let tokenGuardado = "";
+let adminDueno = "";
 let diaVisto = "";
 let diaHoy = "";
 let pedidoDia = "";
@@ -711,7 +737,10 @@ function pintarResumenDia(datos, ids) {
 function pintar(datos) {
   $("entrada").classList.add("oculto");
   $("entrada-correo").classList.add("oculto");
+  $("entrada-dueno").classList.add("oculto");
+  $("lista-dueno").classList.add("oculto");
   $("local").classList.remove("oculto");
+  if (modoDueno) $("caja-acceso").classList.add("oculto");
   $("negocio").textContent = datos.negocio || "Mi local";
   mostrarAcceso(datos.acceso);
   if (datos.aviso) $("aviso").textContent = datos.aviso;
@@ -751,6 +780,10 @@ function pintar(datos) {
 }
 
 function recordar(body, datos) {
+  if (modoDueno) {
+    if (datos.token) tokenGuardado = datos.token;
+    return;
+  }
   if (body.clave) {
     claveGuardada = body.clave;
     tokenGuardado = "";
@@ -823,10 +856,95 @@ function salir() {
   sessionStorage.removeItem("mipos.clave.local");
   sessionStorage.removeItem("mipos.acceso.local");
   $("local").classList.add("oculto");
-  $("entrada").classList.remove("oculto");
   $("entrada-correo").classList.add("oculto");
   $("clave").value = "";
   $("aviso").textContent = "";
+  if (modoDueno) {
+    $("entrada").classList.add("oculto");
+    $("entrada-dueno").classList.add("oculto");
+    $("lista-dueno").classList.remove("oculto");
+    return;
+  }
+  $("entrada").classList.remove("oculto");
+}
+
+async function apiDueno(ruta, { method = "GET", body } = {}) {
+  const r = await fetch("/api/mipos-admin/" + ruta, {
+    method,
+    headers: { Authorization: "Bearer " + adminDueno, "Content-Type": "application/json" },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  let datos = {};
+  try { datos = await r.json(); } catch (e) { datos = {}; }
+  if (!r.ok) {
+    const err = new Error(datos.error || "No se pudo abrir");
+    err.status = r.status;
+    throw err;
+  }
+  return datos;
+}
+
+function pintarLocales(lista) {
+  const box = $("locales");
+  limpiar(box);
+  if (!lista.length) {
+    const p = document.createElement("p");
+    p.className = "nota";
+    p.textContent = "Todavía no hay un local con correo guardado ni con un resumen recibido.";
+    box.append(p);
+    return;
+  }
+  for (const local of lista) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "local-btn";
+    b.dataset.id = String(local.id);
+    const nombre = document.createElement("strong");
+    nombre.textContent = local.negocio || local.cliente || "Local";
+    const correo = document.createElement("span");
+    correo.textContent = local.correo || "Sin correo guardado";
+    const cuando = document.createElement("span");
+    cuando.textContent = local.recibido ? "Último resumen: " + horaDe(local.recibido) : "Aún no llega un resumen";
+    b.append(nombre, correo, cuando);
+    box.append(b);
+  }
+}
+
+async function cargarLocales() {
+  $("aviso").textContent = "";
+  $("entrar-dueno").disabled = true;
+  try {
+    const datos = await apiDueno("locales");
+    sessionStorage.setItem("mipos.dueno", adminDueno);
+    $("entrada").classList.add("oculto");
+    $("entrada-correo").classList.add("oculto");
+    $("entrada-dueno").classList.add("oculto");
+    $("local").classList.add("oculto");
+    $("lista-dueno").classList.remove("oculto");
+    pintarLocales(Array.isArray(datos.locales) ? datos.locales : []);
+  } catch (e) {
+    if (e.status === 401) {
+      adminDueno = "";
+      sessionStorage.removeItem("mipos.dueno");
+    }
+    $("aviso").textContent = e.message || "No se pudo entrar";
+  } finally {
+    $("entrar-dueno").disabled = false;
+  }
+}
+
+function prepararDueno() {
+  $("ayuda-entrada").textContent = "Entras con tu clave de administrador, eliges el local y ves sus movimientos. El cliente sigue entrando con su clave o su correo.";
+  $("entrada").classList.add("oculto");
+  $("entrada-correo").classList.add("oculto");
+  const guardada = sessionStorage.getItem("mipos.dueno") || "";
+  if (guardada) {
+    adminDueno = guardada;
+    cargarLocales();
+    return;
+  }
+  $("entrada-dueno").classList.remove("oculto");
+  $("clave-dueno").focus();
 }
 
 function abrirCorreccion(accion, p) {
@@ -862,7 +980,8 @@ $("mostrar-correo").addEventListener("click", () => {
 });
 $("volver-clave").addEventListener("click", () => {
   $("entrada-correo").classList.add("oculto");
-  $("entrada").classList.remove("oculto");
+  if (modoDueno) $("lista-dueno").classList.remove("oculto");
+  else $("entrada").classList.remove("oculto");
 });
 $("entrada-correo").addEventListener("submit", (ev) => {
   ev.preventDefault();
@@ -982,15 +1101,55 @@ $("cambiar-acceso").addEventListener("click", () => {
   $("acceso-nuevo").classList.remove("oculto");
   $("correo-nuevo").focus();
 });
+$("entrada-dueno").addEventListener("submit", (ev) => {
+  ev.preventDefault();
+  adminDueno = $("clave-dueno").value;
+  cargarLocales();
+});
+$("salir-dueno").addEventListener("click", () => {
+  adminDueno = "";
+  sessionStorage.removeItem("mipos.dueno");
+  $("lista-dueno").classList.add("oculto");
+  $("local").classList.add("oculto");
+  $("entrada-dueno").classList.remove("oculto");
+  $("clave-dueno").value = "";
+  $("aviso").textContent = "";
+});
+$("locales").addEventListener("click", async (ev) => {
+  const b = ev.target.closest("button[data-id]");
+  if (!b || !adminDueno) return;
+  $("aviso").textContent = "";
+  b.disabled = true;
+  try {
+    const datos = await apiDueno("locales/ver", { method: "POST", body: { id: Number(b.dataset.id) } });
+    pedidoDia = "";
+    recordar({}, datos);
+    pintar(datos);
+  } catch (e) {
+    if (e.status === 401) {
+      adminDueno = "";
+      sessionStorage.removeItem("mipos.dueno");
+      $("lista-dueno").classList.add("oculto");
+      $("entrada-dueno").classList.remove("oculto");
+    }
+    $("aviso").textContent = e.message || "No se pudo abrir el local";
+  } finally {
+    b.disabled = false;
+  }
+});
 
-const tokenPrevio = sessionStorage.getItem("mipos.acceso.local");
-const clavePrevia = sessionStorage.getItem("mipos.clave.local");
-if (tokenPrevio) {
-  tokenGuardado = tokenPrevio;
-  entrarCon({ token: tokenPrevio });
-} else if (clavePrevia) {
-  $("clave").value = clavePrevia;
-  entrarCon({ clave: clavePrevia });
+if (modoDueno) {
+  prepararDueno();
+} else {
+  const tokenPrevio = sessionStorage.getItem("mipos.acceso.local");
+  const clavePrevia = sessionStorage.getItem("mipos.clave.local");
+  if (tokenPrevio) {
+    tokenGuardado = tokenPrevio;
+    entrarCon({ token: tokenPrevio });
+  } else if (clavePrevia) {
+    $("clave").value = clavePrevia;
+    entrarCon({ clave: clavePrevia });
+  }
 }
 </script>
 </body>

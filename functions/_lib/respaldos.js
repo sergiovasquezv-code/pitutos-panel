@@ -21,6 +21,8 @@ const fallo = (status, mensaje) => Object.assign(new Error(mensaje), { status })
 function tablaClaves(producto) {
   if (producto === 'mivet') return 'mivet_claves';
   if (producto === 'mipos') return 'mipos_claves';
+  if (producto === 'comida') return 'comida_claves';
+  if (producto === 'boti') return 'boti_claves';
   throw fallo(400, 'Producto de respaldo desconocido');
 }
 
@@ -348,7 +350,7 @@ export async function fallar(db, env, producto, claveId, equipo, datos) {
 }
 
 export function nombreDescarga(producto, cliente, listo) {
-  const marca = producto === 'mivet' ? 'MiVet' : 'MiPOS';
+  const marca = producto === 'mivet' ? 'MiVet' : producto === 'comida' ? 'MiPosFood' : 'MiPOS';
   const limpio = String(cliente || '')
     .replace(/[\u0000-\u001f\\/:*?"<>|]+/g, ' ')
     .replace(/\s+/g, ' ')

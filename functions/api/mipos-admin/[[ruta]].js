@@ -2,8 +2,13 @@
 // Protegida con el secreto MIPOS_ADMIN_CLAVE (encabezado Authorization: Bearer <clave>).
 import { anotar, asegurarTablasVenta, base, claveNueva, diasPrueba, diasSinInternet, error, firmarLicencia, hoy, json, leerCuerpo,
   normalizarEquipo, pruebasPorConexion, sumarDias, recordatoriosDelDia, revisarPago, texto, ahora, asegurarTablasSoporte, adjuntoValido, correo, correoRespuesta,
-  asociarLicenciasVigentesAPruebas } from '../../../mipos-lib/licencias.js';
+  asociarLicenciasVigentesAPruebas, decisionHabilitarNuevo } from '../../../mipos-lib/licencias.js';
 import { mapaEstados, pedir as pedirArchivo, rutaAdmin } from '../../_lib/respaldos.js';
+import { asegurarAcceso } from '../../../mipos-lib/acceso.js';
+import { listarLocales } from '../../../mipos-lib/locales-dueno.js';
+import { asegurarResumen } from '../../../mipos-lib/resumen.js';
+import { asegurarOrdenes } from '../../../mipos-lib/ordenes.js';
+import { abrirLocalPorId } from '../mipos/mi-local.js';
 
 function igual(a, b) {
   const x = new TextEncoder().encode(a), y = new TextEncoder().encode(b);
@@ -24,6 +29,34 @@ function datosClave(d, actual = {}) {
   if ('estado' in d) v.estado = d.estado === 'bloqueada' ? 'bloqueada' : 'activa';
   if (!v.cliente) throw Object.assign(new Error('Falta el nombre del cliente'), { status: 400 });
   return v;
+}
+
+async function habilitarNuevo(db, d) {
+  const equipo = normalizarEquipo(d.equipo);
+  if (!equipo) throw Object.assign(new Error('Código de equipo inválido'), { status: 400 });
+  const previaAct = await db.prepare('SELECT 1 AS n FROM mipos_activaciones WHERE equipo=? LIMIT 1').bind(equipo).first();
+  const pendiente = await db.prepare('SELECT * FROM mipos_instalaciones_nuevas WHERE equipo=?').bind(equipo).first();
+  const decision = decisionHabilitarNuevo(!!previaAct, pendiente);
+  if (decision === 'ya_tiene_licencia') throw Object.assign(new Error('Este equipo ya tiene licencia. Queda como está.'), { status: 409 });
+  if (decision === 'sin_aviso') throw Object.assign(new Error('Ese equipo no está esperando habilitación.'), { status: 404 });
+  const v = datosClave({ ...d, notas: d.notas || 'Habilitada al instalar' }, { cajas: 1, max_equipos: 1, vence: null, contacto: '', notas: '', email: '' });
+  let id = 0;
+  let clave = '';
+  for (let intento = 0; intento < 5; intento++) {
+    clave = claveNueva();
+    try {
+      const r = await db.prepare('INSERT INTO mipos_claves(clave, cliente, contacto, cajas, vence, max_equipos, notas, creado, email) VALUES(?,?,?,?,?,?,?,?,?)')
+        .bind(clave, v.cliente, v.contacto, v.cajas, v.vence, v.max_equipos, v.notas, ahora(), v.email || '').run();
+      id = r.meta.last_row_id;
+      break;
+    } catch (e) { if (!/UNIQUE/i.test(e.message) || intento === 4) throw e; }
+  }
+  await db.prepare('INSERT INTO mipos_activaciones(clave_id, equipo, nombre_pc, version, creado, ultimo_contacto) VALUES(?,?,?,?,?,?)')
+    .bind(id, equipo, texto(pendiente.nombre_pc, 60), texto(pendiente.version, 20), ahora(), ahora()).run();
+  await db.prepare("UPDATE mipos_instalaciones_nuevas SET estado='habilitada', cliente=?, actualizado=? WHERE equipo=?")
+    .bind(v.cliente, ahora(), equipo).run();
+  await anotar(db, 'habilitar_nueva', { clave_id: id, equipo, detalle: `${v.cliente} · ${pendiente.nombre_pc || equipo}` });
+  return { ok: true, clave, cliente: v.cliente };
 }
 
 async function resumen(db, env) {
@@ -48,9 +81,11 @@ async function resumen(db, env) {
     c.respaldo = respaldos[c.id] || null;
   }
   const pruebasConLicencia = asociarLicenciasVigentesAPruebas(pruebas, claves, acts, hoy());
+  const instalaciones = (await db.prepare("SELECT * FROM mipos_instalaciones_nuevas WHERE estado='pendiente' ORDER BY creado DESC").all()).results
+    .filter(i => !acts.some(a => a.equipo === i.equipo));
   let firma = 'ok';
   try { await firmarLicencia(env, { prueba: 1 }); } catch (e) { firma = e.message; }
-  return { hoy: hoy(), claves, pruebas: pruebasConLicencia, pruebas_bloqueadas: bloqueadas, planes, compras, soporte: { abiertos: soporte.abiertos || 0, sin_leer: soporte.sin_leer || 0 }, config: { dias_prueba: diasPrueba(env), pruebas_por_ip: pruebasPorConexion(env), dias_sin_internet: diasSinInternet(env), firma,
+  return { hoy: hoy(), claves, instalaciones, pruebas: pruebasConLicencia, pruebas_bloqueadas: bloqueadas, planes, compras, soporte: { abiertos: soporte.abiertos || 0, sin_leer: soporte.sin_leer || 0 }, config: { dias_prueba: diasPrueba(env), pruebas_por_ip: pruebasPorConexion(env), dias_sin_internet: diasSinInternet(env), firma,
     mercado_pago: env.MP_ACCESS_TOKEN ? (String(env.MP_ACCESS_TOKEN).startsWith('TEST-') ? 'prueba' : 'ok') : 'falta',
     correo: env.RESEND_API_KEY && env.EMAIL_REMITENTE ? 'ok' : 'falta' } };
 }
@@ -251,6 +286,22 @@ export async function onRequest({ request, env, params, waitUntil }) {
       const lic = { v: 1, id: equipo, cliente, cajas: Math.min(Math.max(parseInt(d.cajas, 10) || 1, 1), 50), emitida: hoy(), vence };
       await anotar(db, 'codigo_sin_internet', { equipo, detalle: `${cliente} · ${lic.cajas} caja(s) · ${vence || 'sin vencimiento'}` });
       return json({ codigo: await firmarLicencia(env, lic) });
+    }
+
+    if (m === 'POST' && ruta === 'habilitar') return json(await habilitarNuevo(db, d));
+
+    if (m === 'GET' && ruta === 'locales') {
+      await asegurarAcceso(db);
+      await asegurarResumen(db);
+      return json({ locales: await listarLocales(db) });
+    }
+    if (m === 'POST' && ruta === 'locales/ver') {
+      await asegurarAcceso(db);
+      await asegurarResumen(db);
+      await asegurarOrdenes(db);
+      const abierto = await abrirLocalPorId(db, d.id);
+      if (abierto.error) return error(abierto.status || 400, abierto.error);
+      return json(abierto.vista);
     }
 
     return error(404, 'Ruta no encontrada');

@@ -12,7 +12,9 @@ const PUBLIC_PREFIX = "/api/public/";
 // y /api/mivet-admin/* tiene su propia clave (MIVET_ADMIN_CLAVE).
 // Licencias de Comida: /api/comida/* lo llama el programa (sin login del panel)
 // y /api/comida-admin/* tiene su propia clave (COMIDA_ADMIN_CLAVE).
-const MIPOS_PREFIXES = ["/api/mipos/", "/api/mivet/", "/api/comida/", "/api/mipos-admin/", "/api/mivet-admin/", "/api/comida-admin/"];
+// Licencias de MiPosBoti: /api/boti/* lo llama el programa (sin login del panel)
+// y /api/boti-admin/* usa BOTI_ADMIN_CLAVE, o la de Comida si esa no está.
+const MIPOS_PREFIXES = ["/api/mipos/", "/api/mivet/", "/api/comida/", "/api/boti/", "/api/mipos-admin/", "/api/mivet-admin/", "/api/comida-admin/", "/api/boti-admin/"];
 
 export async function onRequest(context) {
   const url = new URL(context.request.url);

@@ -99,6 +99,15 @@ export function normalizarEquipo(txt) {
   const t = String(txt || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   return t.length === 16 ? t.match(/.{4}/g).join('-') : null;
 }
+// Un equipo que ya tuvo licencia no entra por el alta nueva: sigue con su clave.
+export function decisionAvisoNuevo(tieneActivacion) {
+  return tieneActivacion ? 'ya_activa' : 'anotar';
+}
+export function decisionHabilitarNuevo(tieneActivacion, pendiente) {
+  if (tieneActivacion) return 'ya_tiene_licencia';
+  if (!pendiente || pendiente.estado !== 'pendiente') return 'sin_aviso';
+  return 'ok';
+}
 export function normalizarClave(txt) {
   let t = String(txt || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (t.startsWith('MIPOS')) t = t.slice(5);
@@ -116,7 +125,7 @@ export function base(env) {
   if (!db) throw new Error('No encuentro la base D1: enlázala como DB o MIPOS_DB en Cloudflare');
   return db;
 }
-export const diasPrueba = env => Math.max(0, parseInt(env.MIPOS_DIAS_PRUEBA ?? '15', 10) || 0);
+export const diasPrueba = env => Math.max(0, parseInt(env.MIPOS_DIAS_PRUEBA ?? '30', 10) || 0);
 export const diasSinInternet = env => Math.max(7, parseInt(env.MIPOS_DIAS_SIN_INTERNET ?? '60', 10) || 60);
 
 let tablasListas = false;
@@ -130,6 +139,7 @@ export async function asegurarTablas(db) {
     db.prepare("CREATE TABLE IF NOT EXISTS mipos_eventos (id INTEGER PRIMARY KEY AUTOINCREMENT, fecha TEXT NOT NULL, tipo TEXT NOT NULL, clave_id INTEGER, equipo TEXT, detalle TEXT NOT NULL DEFAULT '')"),
     // intentos de prueba gratis rechazados por venir de una conexión que ya usó sus pruebas del mes
     db.prepare("CREATE TABLE IF NOT EXISTS mipos_pruebas_bloqueadas (id INTEGER PRIMARY KEY AUTOINCREMENT, fecha TEXT NOT NULL, ip TEXT NOT NULL, equipo TEXT NOT NULL, nombre_pc TEXT NOT NULL DEFAULT '')"),
+    db.prepare("CREATE TABLE IF NOT EXISTS mipos_instalaciones_nuevas (equipo TEXT PRIMARY KEY, nombre_pc TEXT NOT NULL DEFAULT '', version TEXT NOT NULL DEFAULT '', cliente TEXT NOT NULL DEFAULT '', estado TEXT NOT NULL DEFAULT 'pendiente', creado TEXT NOT NULL, actualizado TEXT NOT NULL)"),
   ]);
   // conexión (IP) desde la que se pidió cada prueba
   try { await db.prepare("ALTER TABLE mipos_pruebas ADD COLUMN ip TEXT NOT NULL DEFAULT ''").run(); } catch (e) { /* ya existe */ }
